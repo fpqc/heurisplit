@@ -22,6 +22,11 @@ int hs_keep(const U *p, const U *t, I n, I next, hs_class cls) {
     }
     if (!end || end == next) return 1;
     U last = t[end-1];
+    if (last==46 || last==33 || last==63 || last==8230) {
+        if ((*p&16) && n-next>1 && t[next]==39 && t[next+1]==39) return 0;
+        if ((((*p&64) && t[next]==8221) || ((*p&128) && t[next]==34))
+            && (n-next==1 || (cls(t[next+1])&1))) return 0;
+    }
     I len = 0;
     int roman = 1;
     while (len < 32 && len < n-next && (cls(t[next+len]) & 18)) {
@@ -59,4 +64,19 @@ int hs_keep(const U *p, const U *t, I n, I next, hs_class cls) {
     for (I i=0; i<size; i++)
         if (i%2 ? t[start+i]!='.' : !(cls(t[start+i]) & 4)) return 1;
     return 0;
+}
+
+int hs_suggest(const U *p, const U *t, I n, I x, hs_class cls) {
+    if (!p || x<2 || x>=n || t[x-1]!=32) return 0;
+    if ((*p&32) && t[x]>=0xac00 && t[x]<=0xd7a3 && !(t[x]==0xd574 && n-x>1 && t[x+1]==0xb3c4)) {
+        for (I i=1; i<=3 && i<x; i++)
+            if (has(p,7,t+x-1-i,i)) return 1;
+        return 0;
+    }
+    U c=t[x-2];
+    if (c==8230 && (*p&8) && (cls(t[x])&4)) return 1;
+    if (c!='.' && c!='!' && c!='?' && c!=8230) return 0;
+    if ((*p&16) && n-x>=2 && t[x]==44 && t[x+1]==44) return 1;
+    return (*p&4) && n-x>=3 && (t[x]==45 || t[x]==8211 || t[x]==8212)
+        && t[x+1]==32 && (cls(t[x+2])&4);
 }

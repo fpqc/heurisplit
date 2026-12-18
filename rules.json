@@ -11,7 +11,7 @@
     "Bd Abb Nr S Art ca Abs Kap Tab Ziff",
     "z.B d.h bzw u.a",
     "sagte fragte rief antwortete",
-    1,
+    257,
     "Januar Februar März April Mai Juni Juli August September Oktober November Dezember Jahrhundert"
   ],
   "fr": [
@@ -19,14 +19,14 @@
     "fig vol chap art p t n pp ch",
     "p.ex c.à.d",
     "dit demanda répondit cria",
-    1
+    257
   ],
   "es": [
     "Sr Sra Srta Dr Dra Prof Dña D Ud Uds Excmo Excma Ilmo Lic Ing Gral Arq",
     "fig pág págs art núm vol núms pp cap arts",
     "p.ej",
     "dijo preguntó respondió gritó",
-    1
+    257
   ],
   "it": [
     "Sig Sig.ra Dott Dott.ssa Prof Prof.ssa Avv Ing Arch Cav On Sen Mons S Sigg",
@@ -40,35 +40,35 @@
     "fig pág art cap vol n pp arts págs",
     "p.ex",
     "disse perguntou respondeu gritou",
-    1
+    257
   ],
   "nl": [
     "Dhr dhr Mevr mevr dr Dr Prof prof mr ir ds drs ing prof.dr mw mr.dr",
     "fig nr blz p art afb pag par hfdst",
     "d.w.z o.a m.a.w i.v.m",
     "zei vroeg riep antwoordde",
-    1
+    17
   ],
   "pl": [
     "dr prof inż mgr św ks gen im ul płk mjr bp hab al",
     "rys str nr art s ust godz pkt poz rozdz",
     "m.in tzn tj",
     "powiedział powiedziała zapytał",
-    1
+    5
   ],
   "ru": [
     "г тов проф акад им ул ред пер доц просп",
     "рис стр гл с ст № табл вып т п ч",
     "т.е итал лат англ нем франц т.к т.н",
     "сказал сказала спросил",
-    1
+    269
   ],
   "uk": [
     "м проф ім вул акад пров доц ред просп",
     "рис стор ст с розд мал табл п",
     "т.з див напр",
     "сказав сказала запитав",
-    1
+    9
   ],
   "be": [
     "г праф імя вул акад рэж дац рэдакт пр",
@@ -82,7 +82,7 @@
     "lk nr joon ptk tabel kd tlk",
     "s.t nt s.o",
     "ütles küsis vastas",
-    1
+    69
   ],
   "tr": [
     "Dr Prof Doç Av Sn Yrd Uzm Op Öğr Gör Arş Yrd.Doç",
@@ -105,7 +105,7 @@
     "tr số ch",
     "",
     "anh cô ông bà",
-    0
+    128
   ],
   "ar": [
     "د أ أ.د م بروف",
@@ -126,8 +126,9 @@
     "p vol fig pp no ch",
     "",
     "하고 라고 하며 물었다 말했다 외쳤다",
-    2,
+    34,
     "",
-    "하고 라고 하며 물었다 말했다 외쳤다"
+    "하고 라고 하며 물었다 말했다 외쳤다",
+    "어요 세요 네요 해요 예요 에요 고요 군요 아요 나요 죠 습니다 었다 한다 했다 됐다 이다 있다 없다 합니다 니다"
   ]
 }

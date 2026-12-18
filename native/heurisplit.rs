@@ -26,6 +26,11 @@ pub unsafe extern "C" fn hs_keep(p: *const u16, text: *const u16, n: u32, next: 
     }
     if end == 0 || end == at { return 1; }
     let last = get(end-1);
+    if matches!(last,46|33|63|8230) {
+        if *p&16!=0 && n-next>1 && get(at)==39 && get(at+1)==39 { return 0; }
+        if ((*p&64!=0 && get(at)==8221) || (*p&128!=0 && get(at)==34))
+            && (n-next==1 || has(at+1,1)) { return 0; }
+    }
     let after = || {
         let mut len = 0;
         while len < 32 && at+len < n as usize && has(at+len,18) { len += 1; }
@@ -61,4 +66,24 @@ pub unsafe extern "C" fn hs_keep(p: *const u16, text: *const u16, n: u32, next: 
     let initials = *p & 1 != 0 && word.len()%2 == 1 && word.iter().enumerate()
         .all(|(i,&c)| if i%2 == 0 { cls(c as u32) & 4 != 0 } else { c == 46 });
     !initials as i32
+}
+
+/// # Safety
+/// Same buffer contract as hs_keep.
+#[no_mangle]
+pub unsafe extern "C" fn hs_suggest(p: *const u16, text: *const u16, n: u32, next: u32, cls: Class) -> i32 {
+    let x = next as usize;
+    let t = |i: usize| *text.add(i);
+    if p.is_null() || x<2 || next>=n || t(x-1)!=32 { return 0; }
+    if *p&32!=0 && (0xac00..=0xd7a3).contains(&t(x)) && !(t(x)==0xd574 && n-next>1 && t(x+1)==0xb3c4) {
+        for i in 1..=3 {
+            if i<x && contains(p,7,core::slice::from_raw_parts(text.add(x-1-i),i)) { return 1; }
+        }
+        return 0;
+    }
+    let c = t(x-2);
+    if c==8230 && *p&8!=0 && cls(t(x) as u32)&4!=0 { return 1; }
+    if !matches!(c,46|33|63|8230) { return 0; }
+    if *p&16!=0 && n-next>=2 && t(x)==44 && t(x+1)==44 { return 1; }
+    (*p&4!=0 && n-next>=3 && matches!(t(x),45|8211|8212) && t(x+1)==32 && cls(t(x+2) as u32)&4!=0) as i32
 }

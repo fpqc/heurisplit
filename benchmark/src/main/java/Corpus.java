@@ -21,7 +21,7 @@ public class Corpus {
     private Heurisplit filter;
     private BreakIterator it;
     private static final AtomicInteger done = new AtomicInteger();
-    private long files, blocks, chars, boundaries, vetoes;
+    private long files, blocks, chars, boundaries, vetoes, suggested;
     private String lang = "und";
 
     private void score(String text) {
@@ -32,6 +32,10 @@ public class Corpus {
         for (int pos = it.next(); pos > 0 && pos < text.length(); pos = it.next()) {
             boundaries++;
             if (!filter.keep(text, pos)) vetoes++;
+        }
+        if (filter.getNeedsSuggestions()) {
+            for (int i=text.indexOf(' '); i>=0; i=text.indexOf(' ',i+1))
+                if (filter.suggest(text,i+1) && !it.isBoundary(i+1)) suggested++;
         }
         it.setText("");
     }
@@ -101,7 +105,7 @@ public class Corpus {
         long start = System.nanoTime();
         try (var out = new PrintWriter(Files.newBufferedWriter(Path.of(args[1])));
              var pool = Executors.newFixedThreadPool(threads)) {
-            out.println("id\tpool\tlang\tstatus\tfiles\tblocks\tutf16\ticu\tvetoes");
+            out.println("id\tpool\tlang\tstatus\tfiles\tblocks\tutf16\ticu\tvetoes\tadded");
             var order = new ArrayList<Integer>();
             for (int i = 0; i < lines.size(); i++) order.add(i);
             Collections.shuffle(order, new Random(718));
@@ -115,7 +119,7 @@ public class Corpus {
                 } catch (Exception e) { status = e.getClass().getSimpleName(); }
                 synchronized (out) {
                     out.println(id+"\t"+row[0]+"\t"+c.lang+"\t"+status+"\t"+c.files+"\t"+c.blocks+"\t"+
-                        c.chars+"\t"+c.boundaries+"\t"+c.vetoes);
+                        c.chars+"\t"+c.boundaries+"\t"+c.vetoes+"\t"+c.suggested);
                     int n = done.incrementAndGet();
                     if (n % 100 == 0 || n == lines.size()) {
                         out.flush();

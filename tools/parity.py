@@ -27,10 +27,12 @@ def units(data):
 
 
 def load(name):
-    fn = c.CDLL(str(Path(f"build/{name}.dll").resolve())).hs_keep
+    dll = c.CDLL(str(Path(f"build/{name}.dll").resolve()))
+    fn = dll.hs_keep
     fn.argtypes = [P, P, I, I, Callback]
     fn.restype = c.c_int
-    return fn
+    dll.hs_suggest.argtypes = fn.argtypes
+    return fn, dll.hs_suggest
 
 
 ports = {name:load(name) for name in ("rust","c","zig","odin")}
@@ -41,12 +43,15 @@ for mode, path in [("fixtures","benchmark/fixtures"),("challenge","benchmark/eng
     vectors = Path("build/vectors.tsv")
     subprocess.run(["java", "-Dvectors="+str(vectors), "-cp", "benchmark/build/install/benchmark/lib/*",
                     "Bench", mode, path], check=True)
+    i = 0
     with vectors.open(encoding="utf8") as stream:
         for i,line in enumerate(stream,1):
-            tag, pos, expected, text = line.rstrip("\r\n").split("\t",3)
-            data = units(text.replace("\\n","\n").encode("utf-16-le"))
-            for name, fn in ports.items():
+            tag, pos, expected, added, text = line.rstrip("\r\n").split("\t",4)
+            data = units(text.encode("utf-16-le"))
+            for name, (fn,suggest) in ports.items():
                 result = fn(packs.get(tag), data, len(data), int(pos), classify)
+                if suggest(packs.get(tag), data, len(data), int(pos), classify) != int(added):
+                    raise AssertionError((name,tag,mode,i,pos,"suggest"))
                 if result != int(expected):
                     raise AssertionError((name,tag,mode,i,pos,expected,result))
             counts[tag] += 1

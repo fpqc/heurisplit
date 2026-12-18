@@ -21,5 +21,5 @@ for lang in sys.argv[1:] or commands:
         Path("build/marker.c").write_text("int _fltused = 0x9875;\n")
         sp.run("clang -target x86_64-windows-msvc -c build/marker.c -o build/marker.obj".split(), check=True)
         extra.append("build/marker.obj")
-    sp.run(["ld.lld.exe", "-flavor", "link", "/dll", "/noentry", "/export:hs_keep", "/nodefaultlib",
+    sp.run(["ld.lld.exe", "-flavor", "link", "/dll", "/noentry", "/export:hs_keep", "/export:hs_suggest", "/nodefaultlib",
             f"/out:build/{lang}.dll", f"build/{lang}.obj", *extra], check=True)

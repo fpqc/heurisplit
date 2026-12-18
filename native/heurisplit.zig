@@ -24,6 +24,11 @@ export fn hs_keep(pack: ?Ptr, t: Ptr, n: u32, next: u32, cls: Class) c_int {
         }
     }
     if (end == 0 or end == next) return 1;
+    const c0 = t[end - 1];
+    if (c0 == 46 or c0 == 33 or c0 == 63 or c0 == 8230) {
+        if (p[0] & 16 != 0 and n - next > 1 and t[next] == 39 and t[next + 1] == 39) return 0;
+        if (((p[0] & 64 != 0 and t[next] == 8221) or (p[0] & 128 != 0 and t[next] == 34)) and (n - next == 1 or cls(t[next + 1]) & 1 != 0)) return 0;
+    }
     var stop = next;
     var roman = true;
     while (stop < n and stop - next < 32 and cls(t[stop]) & 18 != 0) : (stop += 1) {
@@ -66,4 +71,20 @@ export fn hs_keep(pack: ?Ptr, t: Ptr, n: u32, next: u32, cls: Class) c_int {
         if (if (i % 2 == 0) cls(c) & 4 == 0 else c != '.') return 1;
     }
     return 0;
+}
+
+export fn hs_suggest(pack: ?Ptr, t: Ptr, n: u32, x: u32, cls: Class) c_int {
+    const p = pack orelse return 0;
+    if (x < 2 or x >= n or t[x - 1] != 32) return 0;
+    if (p[0] & 32 != 0 and t[x] >= 0xac00 and t[x] <= 0xd7a3 and !(t[x] == 0xd574 and n - x > 1 and t[x + 1] == 0xb3c4)) {
+        for (1..4) |i| {
+            if (i < x and has(p, 7, t[x - 1 - i .. x - 1])) return 1;
+        }
+        return 0;
+    }
+    const c = t[x - 2];
+    if (c == 8230 and p[0] & 8 != 0 and cls(t[x]) & 4 != 0) return 1;
+    if (c != 46 and c != 33 and c != 63 and c != 8230) return 0;
+    if (p[0] & 16 != 0 and n - x >= 2 and t[x] == 44 and t[x + 1] == 44) return 1;
+    return @intFromBool(p[0] & 4 != 0 and n - x >= 3 and (t[x] == 45 or t[x] == 8211 or t[x] == 8212) and t[x + 1] == 32 and cls(t[x + 2]) & 4 != 0);
 }

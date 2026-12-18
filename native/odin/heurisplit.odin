@@ -25,6 +25,11 @@ hs_keep :: proc "c" (p, t: [^]u16, n, next: u32, cls: Class) -> i32 {
         }
     }
     if end == 0 || end == next { return 1 }
+    c0 := t[end-1]
+    if c0==46 || c0==33 || c0==63 || c0==8230 {
+        if p[0]&16!=0 && n-next>1 && t[next]==39 && t[next+1]==39 { return 0 }
+        if ((p[0]&64!=0 && t[next]==8221) || (p[0]&128!=0 && t[next]==34)) && (n-next==1 || cls(u32(t[next+1]))&1!=0) { return 0 }
+    }
     stop := next
     roman := true
     for stop < n && stop-next < 32 && cls(u32(t[stop])) & 18 != 0 {
@@ -71,4 +76,20 @@ hs_keep :: proc "c" (p, t: [^]u16, n, next: u32, cls: Class) -> i32 {
         } else if c != '.' { return 1 }
     }
     return 0
+}
+
+@(export)
+hs_suggest :: proc "c" (p, t: [^]u16, n, x: u32, cls: Class) -> i32 {
+    if p == nil || x<2 || x>=n || t[x-1]!=32 { return 0 }
+    if p[0]&32!=0 && t[x]>=0xac00 && t[x]<=0xd7a3 && !(t[x]==0xd574 && n-x>1 && t[x+1]==0xb3c4) {
+        for i: u32 = 1; i <= 3 && i<x; i += 1 {
+            if has(p,7,t[x-1-i:x-1]) { return 1 }
+        }
+        return 0
+    }
+    c := t[x-2]
+    if c==8230 && p[0]&8!=0 && cls(u32(t[x]))&4!=0 { return 1 }
+    if c!=46 && c!=33 && c!=63 && c!=8230 { return 0 }
+    if p[0]&16!=0 && n-x>=2 && t[x]==44 && t[x+1]==44 { return 1 }
+    return i32(p[0]&4!=0 && n-x>=3 && (t[x]==45 || t[x]==8211 || t[x]==8212) && t[x+1]==32 && cls(u32(t[x+2]))&4!=0)
 }

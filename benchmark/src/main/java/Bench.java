@@ -17,7 +17,8 @@ public final class Bench {
 
     static void run(Path path, String tag, String mode, PrintWriter vectors) throws Exception {
         var filter = new Heurisplit(tag);
-        var icu = BreakIterator.getSentenceInstance(Boolean.getBoolean("plain") ? Locale.forLanguageTag(tag) : filter.getLocale());
+        var icu = BreakIterator.getSentenceInstance(filter.getLocale());
+        var standard = BreakIterator.getSentenceInstance(Locale.forLanguageTag(tag+"-u-ss-standard"));
         var baseline = new Score();
         var result = new Score();
         int rows = 0, gold = 0;
@@ -32,28 +33,25 @@ public final class Bench {
                 offset += sentence.length() + 1;
             }
             var proposed = new TreeSet<Integer>();
+            var original = new TreeSet<Integer>();
+            standard.setText(text);
+            for (int i=standard.next(); i>0 && i<text.length(); i=standard.next()) original.add(i);
             var kept = new TreeSet<Integer>();
             icu.setText(text);
             for (int pos = icu.next(); pos > 0 && pos < text.length(); pos = icu.next()) {
                 proposed.add(pos);
                 if (filter.keep(text, pos)) kept.add(pos);
             }
+            for (int i=1; i<text.length(); i++) if (filter.suggest(text,i)) kept.add(i);
             if (Boolean.getBoolean("audit")) {
                 System.err.println(tag+"\t"+expected+"\t"+proposed+"\t"+kept+"\t"+text);
             }
-            if (Boolean.getBoolean("missed")) {
-                for (int pos : expected) if (!kept.contains(pos)) {
-                    String before = text.substring(0,pos).stripTrailing();
-                    String token = before.substring(before.lastIndexOf(" ")+1);
-                    System.err.println(tag+"\t"+(kept.contains(pos) ? "+" : "-")+"\t"+token+"\t"+text.substring(pos).split(" ",2)[0]);
-                }
-            }
             if (vectors != null) {
                 var points = new TreeSet<>(proposed);
-                if (mode.equals("fixtures")) {
+                if (mode.equals("fixtures") || filter.getNeedsSuggestions()) {
                     for (int i=1; i<text.length(); i++) if (text.charAt(i-1)==' ') points.add(i);
                 }
-                for (int pos: points) vectors.println(tag+"\t"+pos+"\t"+(filter.keep(text,pos)?1:0)+"\t"+text);
+                for (int pos: points) vectors.println(tag+"\t"+pos+"\t"+(filter.keep(text,pos)?1:0)+"\t"+(filter.suggest(text,pos)?1:0)+"\t"+text);
             }
             if (mode.equals("fixtures") && (!expected.equals(kept) || !Heurisplit.supports(tag)))
                 throw new AssertionError(tag+" "+line+" expected "+expected+" found "+kept);
@@ -61,7 +59,7 @@ public final class Bench {
                 System.err.println(tag+" "+(rows+1)+" "+expected+" "+kept+" "+text);
             rows++;
             gold += expected.size();
-            baseline.record(proposed, expected);
+            baseline.record(original, expected);
             result.record(kept, expected);
         }
         if (rows == 0) throw new AssertionError(path);
@@ -93,6 +91,7 @@ public final class Bench {
                 }
             }
             if (!failures.isEmpty()) throw new AssertionError(failures);
+            if (out != null && out.checkError()) throw new IOException("Vector write failed");
             if (total == 0 || (args.length > 2 && total != args.length-2)) throw new AssertionError("Missing input");
         }
     }

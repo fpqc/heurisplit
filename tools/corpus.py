@@ -54,6 +54,7 @@ def fetch(root, code, part, pinned):
                 while chunk := response.read(1024 * 1024):
                     reserve(root, len(chunk) + 8192, LIMIT, pinned)
                     tmp.write(chunk)
+                    tmp.flush()
                 tmp.close()
                 with temp.open(encoding="utf8") as f:
                     if not any(line.startswith("# text =") for line in f):
