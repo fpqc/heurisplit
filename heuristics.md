@@ -14,6 +14,8 @@ These regexes illustrate local contexts. The code uses bounded scans and literal
 
 ## English
 
+Move a proposed break before a short numeric reference to the far side of it, as in `[.!?] \[\d{1,3}\] (?=\p{Lu})`. At paragraph end the citation remains attached. Years and bracketed prose are independent. Keep a bracketed capital initial with the next name, as in `[John F.] Smith`. Ranges and multi-reference clusters remain open cases.
+
 `(?:St|Messrs|Lieut|Dr|Supt|v)\. +(?=\p{Lu})`
 
 Keep titles with names, including `St. John` and `Lieut. Dan`. Lowercase `v.` joins capitalized litigant names, as in `Wade v. Jacobs`. A reference such as `vol. II` needs a numeral. A sentence ending in `St.` for street can still be ambiguous.
@@ -26,6 +28,8 @@ Preserve dates and ordinals such as `3. März`. Approximate quantities like `ca.
 
 ## French
 
+Attach a separated closing guillemet or straight quote to the preceding sentence in `[.!?] [»"] (?=\p{Lu})`. Recover a lowercase restart after a long word with `\p{L}{6}\. (?=[a-z])`. The minimum length protects short abbreviations, though a longer abbreviation can still split. Protect dates like `av. J.-C.`.
+
 `(?:M|Mme|Mgr|Dr)\. +(?=\p{Lu})`
 
 Keep `Mgr. Dupont` together. Roman numerals at the ends of sentences may look like initials.
@@ -37,6 +41,8 @@ Keep `Mgr. Dupont` together. Roman numerals at the ends of sentences may look li
 Keep `Lic. García` together. A dash alone is too ambiguous to add a dialogue break here.
 
 ## Italian
+
+Treat `att. 157` as a numeric reference. Add a break at `\p{L}{6}\. (?=[a-z])` to accommodate prose whose next sentence starts lowercase. The length restriction is a heuristic and can miss short final words.
 
 `(?:Dott(?:\.ssa)?|Avv|Arch)\. +(?=\p{Lu})`
 
@@ -86,6 +92,8 @@ Keep a detached closing quote with the previous sentence. Handle dialogue dashes
 
 ## Turkish
 
+Recover dialogue without a space after the dash via `[.!?] [-–—](?=\p{Lu})`. Avoid splitting off a standalone leading question mark when directly attached to the following word, as in noisy text matching `(?:^|\s)\?\p{L}`.
+
 `[!?] +(?=diye|dedim|sordu)`
 
 Keep the reporting clause after `Neredesin? diye sordu.`. General questions still end a sentence.
@@ -103,6 +111,8 @@ Protect names, degrees and street prefixes. A measurement like `MHz.` might genu
 Keep `tp. HCM` together. An isolated straight quote stays with preceding punctuation. This can merge a new quotation, a measured tradeoff.
 
 ## Arabic
+
+Additional initials include و and ج before names. A conjunction following a full stop is insufficient evidence for joining statements.
 
 `(?:د|أ\.د|بروف)\. +(?=\p{L})`
 

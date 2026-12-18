@@ -64,7 +64,7 @@ public final class Bench {
         }
         if (rows == 0) throw new AssertionError(path);
         System.out.println(tag+" "+rows+" "+gold+" "+baseline+" "+result);
-        if (!Heurisplit.supports(tag) || result.tenths() > baseline.tenths()) failures.add(tag);
+        if (!Heurisplit.supports(tag) || (!mode.equals("compare") && result.tenths() > baseline.tenths())) failures.add(tag);
     }
 
     static final List<String> failures = new ArrayList<>();
@@ -77,7 +77,7 @@ public final class Bench {
                 if (!failures.isEmpty()) throw new AssertionError(failures);
                 return;
             }
-            if (!Set.of("fixtures","score").contains(args[0])) throw new IllegalArgumentException();
+            if (!Set.of("fixtures","score","compare").contains(args[0])) throw new IllegalArgumentException();
             int total = 0;
             try (var stream = Files.list(Path.of(args[1]))) {
                 for (var path : stream.sorted().toList()) {
