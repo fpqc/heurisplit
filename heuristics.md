@@ -4,6 +4,11 @@ These regexes illustrate local contexts. The code uses bounded scans and literal
 
 ## Shared decisions
 
+[Sentencex](https://docs.rs/crate/sentencex/0.1.39) informed the review of enclosure punctuation, lists and titles. The rules here use independent, bounded checks over ICU candidates.
+
+* Avoid splitting inside `\?[A-Za-z0-9_]{1,32}=` or just before the closing parenthesis in `[!?.]\)`. Keep `(!)`, `(?)` and `(...)` with their context. For `[...]` preserve a break before a capital.
+* Treat `^[0-9]{1,2}\. +` as a list prefix. A standalone numeric answer at the start of a paragraph can lose a break.
+
 * Keep hard line boundaries. Look back through at most 15 letters, combining marks and periods. Look ahead through at most 32 word characters.
 * Titles require an uppercase next letter, or a letter in a profile with uncased matching. References take a decimal digit or a word composed of uppercase Roman numerals.
 * Initials follow `(?:\p{Lu}\.)+ +(?=\p{Lu})` in opted-in profiles. Avoid treating a suffix after a digit like the D in `3D.` as an initial.
@@ -13,6 +18,8 @@ These regexes illustrate local contexts. The code uses bounded scans and literal
 * A lower weighted cost can still mean more missed breaks. Review the two counts separately, especially with names, numbered lists, dialogue, abbreviations at sentence ends and scholarly references.
 
 ## English
+
+Keep a quoted question or exclamation with a capitalized speaker and a reporting verb, as in `[!?]” \p{Lu}\p{L}* (said|asked|cried)\b`. Preserve the break before an independent action like “Pete nodded.” Other examples in the new packs include German `St. Gallen`, Dutch `Drs. Jansen` and Hindi spelled-out initials such as `बी. सी.`.
 
 Move a proposed break before a short numeric reference to the far side of it, as in `[.!?] \[\d{1,3}\] (?=\p{Lu})`. At paragraph end the citation remains attached. Years and bracketed prose are independent. Keep a bracketed capital initial with the next name, as in `[John F.] Smith`. Ranges and multi-reference clusters remain open cases.
 

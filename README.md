@@ -38,6 +38,32 @@ PUD sample, warm desktop JVM, JDK 24 and ICU4J 76.1. Median of nine alternating 
 
 The pooled result is roughly **72–112 million UTF-16 units per second**. Android and native-throughput measurements are still open.
 
+## Ten batches across 18 languages
+
+We tuned on batches 1–7, [froze the rules](https://github.com/fpqc/heurisplit/commit/b06f8e68904a2f864a7055c6fb9a69fe6183c462), then opened batches 8–10. Each cell shows **extra splits / missed breaks**. Cost counts each extra split as 1 and each miss as 0.3.
+
+| Sample | Passages | Internal breaks | Previous (43b7f32) | Updated | Sentencex 0.1.39 |
+|---|---:|---:|---:|---:|---:|
+| Development | 38,302 | 135,253 | 3,246 / 9,078 | 2,749 / 9,079 | 5,532 / 12,050 |
+| Held out | 16,601 | 58,573 | 1,357 / 3,897 | **1,167 / 3,898** | 2,390 / 5,166 |
+| English fiction within held-out data | 117 | 139 | 7 / 3 | **5 / 3** | 4 / 17 |
+
+Held-out cost fell from 2,526.1 to 2,336.4 (7.5%). Of 190 avoided interruptions, 75 involved query parameters and 45 involved leading numbers. The remaining 70 include mixed genres. All five residual fiction errors split speech from its attribution, including first-person dialogue. The fiction sample is too small to rank splitters reliably.
+
+These are ten disjoint batches from **one** collection of [UD 2.16 training sets](tools/sources.json). The 20 GB limit controls cache eviction. The batches total 36.7 MB after removing annotations and filtering duplicates. We grouped up to six sentences within paragraph and document markers where available, excluded groups sharing normalized sentences with earlier samples or previously retained groups, and assigned groups by SHA-256 modulo ten. Documents and authors may span batches. Pooled results give larger datasets more weight.
+
+For a similar run, save [English GUM train](https://raw.githubusercontent.com/UniversalDependencies/UD_English-GUM/r2.16/en_gum-ud-train.conllu) as `build/gum-train.conllu`. Build the benchmark at 43b7f32 separately. Historical exclusions depend on the local prior-sample hashes and prepared splits, so fresh totals may differ.
+
+```powershell
+python tools/corpus.py --part train --english build/gum-train.conllu
+python tools/rotations.py prepare
+$env:HEURISPLIT_CLASSPATH = "<previous checkout>/benchmark/build/install/benchmark/lib/*"
+python tools/rotations.py baseline 1 2 3 4 5 6 7 8 9 10
+Remove-Item Env:HEURISPLIT_CLASSPATH
+python tools/rotations.py tuned 1 2 3 4 5 6 7 8 9 10
+python tools/rotation_report.py
+```
+
 ## Heurisplit vs Sentencex and NNSplit
 
 **Cost = extra splits + 0.3 × missed breaks. Lower is better.** We [froze the rules](https://github.com/fpqc/heurisplit/commit/6ef21d19f971197e030ddc220b7b96c3e1d16a46) before fetching either sample. We used [Sentencex 0.1.39](https://docs.rs/crate/sentencex/0.1.39) with default language fallbacks and the same NNSplit models as below.
@@ -146,6 +172,8 @@ To reproduce after preparing the test data below, install NumPy and `onnxruntime
 
 ## Sentence accuracy
 
+These historical scores predate the ten-batch changes.
+
 For speech, an interruption inside a sentence costs more than joining two sentences. **Cost = extra splits + 0.3 × missed breaks**. Lower is better. Improvement is the percentage reduction in cost relative to ICU4J 76.1 with `ss=standard`. The two count columns show ICU → Heurisplit.
 
 | Language | Gold breaks | Extra | Missed | ICU cost | Heurisplit cost | Improvement |
@@ -222,7 +250,7 @@ python tools/native.py
 python tools/parity.py build/dev build/test
 ```
 
-All four DLLs matched Kotlin on **558,672 positions each**, checking both decisions on the same candidate offsets and selected additional gaps. This tests decision parity with the Python Unicode callback on this dataset. Different ICU versions may propose different offsets.
+For the ten-batch study all four DLLs matched Kotlin on 752,462 positions each across fixtures, the challenge and batches 8–10. In the earlier comparison all four matched on **558,672 positions each**, checking both decisions on the same candidate offsets and selected additional gaps. This tests decision parity with the Python Unicode callback on this dataset. Different ICU versions may propose different offsets.
 
 ## Public domain
 
