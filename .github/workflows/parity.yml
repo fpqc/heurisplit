@@ -1,0 +1,62 @@
+name: Sentence parity
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parity:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '24'
+          cache: gradle
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Reject stale tables
+        run: |
+          python tools/generate.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git diff --exit-code -- src/main/kotlin
+      - name: Kotlin tests and ICU fixtures
+        run: .\gradlew.bat check :benchmark:installDist --console=plain
+      - name: Install checksum-pinned compilers
+        run: |
+          function Install-Compiler($name, $url, $sha, $bin) {
+            $zip = Join-Path $env:RUNNER_TEMP "$name.zip"
+            $dest = Join-Path $env:RUNNER_TEMP $name
+            curl.exe --fail --location --retry 3 -o $zip $url
+            if ($LASTEXITCODE -or (Get-FileHash $zip).Hash -ne $sha) { throw "Invalid $name archive" }
+            New-Item -Type Directory -Path $dest | Out-Null
+            tar.exe -xf $zip -C $dest
+            if ($LASTEXITCODE) { throw "Cannot unpack $name" }
+            Join-Path $dest $bin >> $env:GITHUB_PATH
+          }
+          Install-Compiler zig https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip 554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c zig-x86_64-windows-0.14.1
+          Install-Compiler odin https://github.com/odin-lang/Odin/releases/download/dev-2026-12/odin-windows-amd64-dev-2026-12.zip d2eb99e47200927217e45a7be8de807178bf635111ff43041795290fa2ddaea8 dist
+      - name: Build C, Rust, Zig and Odin
+        run: python tools/native.py
+      - name: Compare all ports on committed examples
+        run: python tools/parity.py
+      - name: Test corpus rotation
+        run: python tools/test_corpus.py
+      - name: Prepare labeled samples
+        run: |
+          curl.exe --fail --location --retry 3 -o build/gum.conllu https://raw.githubusercontent.com/UniversalDependencies/UD_English-GUM/r2.16/en_gum-ud-test.conllu
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/corpus.py --english build/gum.conllu
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/corpus.py --part dev
+      - name: Compare both decisions on development and test sets
+        run: python tools/parity.py build/dev build/test

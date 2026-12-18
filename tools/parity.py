@@ -1,6 +1,7 @@
 """Compare four native DLLs with Kotlin on ICU offsets, fixture gaps and edge cases."""
 from collections import Counter
 import ctypes as c
+import json
 from functools import cache
 from pathlib import Path
 import subprocess
@@ -37,12 +38,16 @@ def load(name):
 
 ports = {name:load(name) for name in ("rust","c","zig","odin")}
 packs = {f.stem:units(f.read_bytes()) for f in Path("build/packs").glob("*.bin")}
+expected_tags = set(json.loads(Path("rules.json").read_text(encoding="utf8")))
+if set(packs) != expected_tags:
+    raise AssertionError("Missing or obsolete binary rule packs")
 counts = Counter()
 for mode, path in [("fixtures","benchmark/fixtures"),("challenge","benchmark/english.tsv"),
                    *(("score",path) for path in sys.argv[1:])]:
     vectors = Path("build/vectors.tsv")
     subprocess.run(["java", "-Dvectors="+str(vectors), "-cp", "benchmark/build/install/benchmark/lib/*",
                     "Bench", mode, path], check=True)
+    seen = set()
     i = 0
     with vectors.open(encoding="utf8") as stream:
         for i,line in enumerate(stream,1):
@@ -54,7 +59,10 @@ for mode, path in [("fixtures","benchmark/fixtures"),("challenge","benchmark/eng
                     raise AssertionError((name,tag,mode,i,pos,"suggest"))
                 if result != int(expected):
                     raise AssertionError((name,tag,mode,i,pos,expected,result))
+            seen.add(tag)
             counts[tag] += 1
+    if mode == "fixtures" and seen != expected_tags:
+        raise AssertionError(("Missing fixture coverage", expected_tags - seen))
     if not i:
         raise ValueError("No vectors")
 if not packs.keys() <= counts.keys():

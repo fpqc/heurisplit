@@ -1,5 +1,7 @@
 # Heurisplit
 
+[![Sentence parity](https://github.com/fpqc/heurisplit/actions/workflows/parity.yml/badge.svg)](https://github.com/fpqc/heurisplit/actions/workflows/parity.yml)
+
 A fast, lightweight sentence splitter for text-to-speech, with language-specific rules built on ICU.
 
 ```text
