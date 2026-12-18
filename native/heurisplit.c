@@ -56,7 +56,8 @@ int hs_keep(const U *p, const U *t, I n, I next, hs_class cls) {
     }
     I len = 0;
     int roman = 1;
-    while (len < 32 && len < n-next && (cls(t[next+len]) & 18)) {
+    while (len < 32 && len < n-next && ((cls(t[next+len]) & 18) ||
+           ((*p&2048) && len==1 && t[next]=='s' && (t[next+len]==39 || t[next+len]==8217)))) {
         switch (t[next+len++]) {
             case 'I': case 'V': case 'X': case 'L': case 'C': case 'D': case 'M': break;
             default: roman = 0;
@@ -105,15 +106,23 @@ int hs_suggest(const U *p, const U *t, I n, I x, hs_class cls) {
     if ((p[0] & 512) != 0 && t[x-2]==93 && (cls(t[x]) & 4) != 0 &&
         ((x>=4 && citation_end(t,n,x-4)==x-1) || (x>=5 && citation_end(t,n,x-5)==x-1) ||
         (x>=6 && citation_end(t,n,x-6)==x-1))) return 1;
-    if ((p[0] & 2048) != 0 && (t[x-2]==187 || t[x-2]==34) && x>=4 && t[x-3]==32 &&
-        (t[x-4]==46 || t[x-4]==33 || t[x-4]==63) && (cls(t[x]) & 4) != 0) return 1;
+    I start = x;
+    if (*p & (2048|32)) {
+        while (start<n && start-x<3 && t[start]>='0' && t[start]<='9') ++start;
+        start = start>x && start<n-1 && t[start]==' ' ? start+1 : x;
+    }
+    if ((*p&8192) && n-x>=2 && (t[x-2]==46 || t[x-2]==33 || t[x-2]==63) &&
+        (t[x]==8211 || t[x]==8212) && (cls(t[x+1])&4)) return 1;
+    if ((p[0] & 2048) != 0 && (t[x-2]==187 || t[x-2]==34) && x>=4 && (cls(t[x-3])&1) &&
+        (t[x-4]==46 || t[x-4]==33 || t[x-4]==63) && (cls(t[start]) & 4) != 0) return 1;
     if ((p[0] & 1024) != 0 && (t[x-2]==46 || t[x-2]==33 || t[x-2]==63) && n-x>=2 &&
         (t[x]==45 || t[x]==8211 || t[x]==8212) && (cls(t[x+1]) & 4) != 0) return 1;
     if ((p[0] & 4096) != 0 && t[x-2]==46 && x>=8 && t[x]>=97 && t[x]<=122 &&
         (cls(t[x-3]) & 2) != 0 && (cls(t[x-4]) & 2) != 0 && (cls(t[x-5]) & 2) != 0 && (cls(t[x-6]) & 2) != 0 && (cls(t[x-7]) & 2) != 0 && (cls(t[x-8]) & 2) != 0) return 1;
-    if ((*p&32) && t[x]>=0xac00 && t[x]<=0xd7a3 && !(t[x]==0xd574 && n-x>1 && t[x+1]==0xb3c4)) {
+    if ((*p&32) && t[start]>=0xac00 && t[start]<=0xd7a3) {
+        if (start!=x) return x>=4 && has(p,9,t+x-4,3);
         for (I i=1; i<=3 && i<x; i++)
-            if (has(p,7,t+x-1-i,i)) return 1;
+            if (has(p,7,t+x-1-i,i)) return n-x<2 || !has(p,8,t+x,2);
         return 0;
     }
     U c=t[x-2];

@@ -59,7 +59,8 @@ pub unsafe extern "C" fn hs_keep(p: *const u16, text: *const u16, n: u32, next: 
     }
     let after = || {
         let mut len = 0;
-        while len < 32 && at+len < n as usize && has(at+len,18) { len += 1; }
+        while len < 32 && at+len < n as usize && (has(at+len,18) ||
+              (*p&2048!=0 && len==1 && get(at)==115 && matches!(get(at+len),39|8217))) { len += 1; }
         core::slice::from_raw_parts(text.add(at), len)
     };
     if matches!(last,33|63) { return (*p&512!=0 || !contains(p,6,after())) as i32; }
@@ -110,15 +111,25 @@ pub unsafe extern "C" fn hs_suggest(p: *const u16, text: *const u16, n: u32, nex
     if *p&512!=0 && t(x-2)==93 && cls(t(x) as u32)&4!=0 &&
         ((x>=4 && citation_end(text,n as usize,x-4)==x-1) || (x>=5 && citation_end(text,n as usize,x-5)==x-1) ||
         (x>=6 && citation_end(text,n as usize,x-6)==x-1)) { return 1; }
-    if *p&2048!=0 && (t(x-2)==187 || t(x-2)==34) && x>=4 && t(x-3)==32 &&
-        (t(x-4)==46 || t(x-4)==33 || t(x-4)==63) && cls(t(x) as u32)&4!=0 { return 1; }
+    let mut start = x;
+    if *p&(2048|32)!=0 {
+        while start<n as usize && start-x<3 && matches!(t(start),48..=57) { start+=1; }
+        start = if start>x && start<(n-1) as usize && t(start)==32 { start+1 } else { x };
+    }
+    if *p&8192!=0 && n-next>=2 && matches!(t(x-2),46|33|63) &&
+        matches!(t(x),8211|8212) && cls(t(x+1) as u32)&4!=0 { return 1; }
+    if *p&2048!=0 && (t(x-2)==187 || t(x-2)==34) && x>=4 && cls(t(x-3) as u32)&1!=0 &&
+        (t(x-4)==46 || t(x-4)==33 || t(x-4)==63) && cls(t(start) as u32)&4!=0 { return 1; }
     if *p&1024!=0 && (t(x-2)==46 || t(x-2)==33 || t(x-2)==63) && n as usize-x>=2 &&
         (t(x)==45 || t(x)==8211 || t(x)==8212) && cls(t(x+1) as u32)&4!=0 { return 1; }
     if *p&4096!=0 && t(x-2)==46 && x>=8 && t(x)>=97 && t(x)<=122 &&
         cls(t(x-3) as u32)&2!=0 && cls(t(x-4) as u32)&2!=0 && cls(t(x-5) as u32)&2!=0 && cls(t(x-6) as u32)&2!=0 && cls(t(x-7) as u32)&2!=0 && cls(t(x-8) as u32)&2!=0 { return 1; }
-    if *p&32!=0 && (0xac00..=0xd7a3).contains(&t(x)) && !(t(x)==0xd574 && n-next>1 && t(x+1)==0xb3c4) {
+    if *p&32!=0 && (0xac00..=0xd7a3).contains(&t(start)) {
+        if start!=x { return (x>=4 && contains(p,9,core::slice::from_raw_parts(text.add(x-4),3))) as i32; }
         for i in 1..=3 {
-            if i<x && contains(p,7,core::slice::from_raw_parts(text.add(x-1-i),i)) { return 1; }
+            if i<x && contains(p,7,core::slice::from_raw_parts(text.add(x-1-i),i)) {
+                return (n-next<2 || !contains(p,8,core::slice::from_raw_parts(text.add(x),2))) as i32;
+            }
         }
         return 0;
     }

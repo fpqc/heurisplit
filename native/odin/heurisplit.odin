@@ -60,7 +60,8 @@ hs_keep :: proc "c" (p, t: [^]u16, n, next: u32, cls: Class) -> i32 {
     }
     stop := next
     roman := true
-    for stop < n && stop-next < 32 && cls(u32(t[stop])) & 18 != 0 {
+    for stop < n && stop-next < 32 && (cls(u32(t[stop])) & 18 != 0 ||
+        (p[0]&2048!=0 && stop-next==1 && t[next]==115 && (t[stop]==39 || t[stop]==8217))) {
         switch t[stop] {
         case 'I','V','X','L','C','D','M':
         case: roman = false
@@ -118,15 +119,23 @@ hs_suggest :: proc "c" (p, t: [^]u16, n, x: u32, cls: Class) -> i32 {
     if p[0]&512!=0 && t[x-2]==93 && cls(u32(t[x]))&4!=0 &&
         ((x>=4 && citation_end(t,n,x-4)==x-1) || (x>=5 && citation_end(t,n,x-5)==x-1) ||
         (x>=6 && citation_end(t,n,x-6)==x-1)) { return 1 }
-    if p[0]&2048!=0 && (t[x-2]==187 || t[x-2]==34) && x>=4 && t[x-3]==32 &&
-        (t[x-4]==46 || t[x-4]==33 || t[x-4]==63) && cls(u32(t[x]))&4!=0 { return 1 }
+    start := x
+    if p[0]&(2048|32)!=0 {
+        for start<n && start-x<3 && t[start]>=48 && t[start]<=57 { start+=1 }
+        if start>x && start<n-1 && t[start]==32 { start+=1 } else { start=x }
+    }
+    if p[0]&8192!=0 && n-x>=2 && (t[x-2]==46 || t[x-2]==33 || t[x-2]==63) &&
+        (t[x]==8211 || t[x]==8212) && cls(u32(t[x+1]))&4!=0 { return 1 }
+    if p[0]&2048!=0 && (t[x-2]==187 || t[x-2]==34) && x>=4 && cls(u32(t[x-3]))&1!=0 &&
+        (t[x-4]==46 || t[x-4]==33 || t[x-4]==63) && cls(u32(t[start]))&4!=0 { return 1 }
     if p[0]&1024!=0 && (t[x-2]==46 || t[x-2]==33 || t[x-2]==63) && n-x>=2 &&
         (t[x]==45 || t[x]==8211 || t[x]==8212) && cls(u32(t[x+1]))&4!=0 { return 1 }
     if p[0]&4096!=0 && t[x-2]==46 && x>=8 && t[x]>=97 && t[x]<=122 &&
         cls(u32(t[x-3]))&2!=0 && cls(u32(t[x-4]))&2!=0 && cls(u32(t[x-5]))&2!=0 && cls(u32(t[x-6]))&2!=0 && cls(u32(t[x-7]))&2!=0 && cls(u32(t[x-8]))&2!=0 { return 1 }
-    if p[0]&32!=0 && t[x]>=0xac00 && t[x]<=0xd7a3 && !(t[x]==0xd574 && n-x>1 && t[x+1]==0xb3c4) {
+    if p[0]&32!=0 && t[start]>=0xac00 && t[start]<=0xd7a3 {
+        if start!=x { return i32(x>=4 && has(p,9,t[x-4:x-1])) }
         for i: u32 = 1; i <= 3 && i<x; i += 1 {
-            if has(p,7,t[x-1-i:x-1]) { return 1 }
+            if has(p,7,t[x-1-i:x-1]) { return i32(n-x<2 || !has(p,8,t[x:x+2])) }
         }
         return 0
     }

@@ -31,11 +31,15 @@ Keep titles with names, including `St. John` and `Lieut. Dan`. Lowercase `v.` jo
 
 ## German
 
+Keep `[!?] (?:rief|schrie|erwiderte)\b` with the reporting verb.
+
 `\d\. +(?=März|Januar|Jahrhundert)`
 
 Preserve dates and ordinals such as `3. März`. Approximate quantities like `ca. 20` use the numeric rule. Plain ICU avoids lost breaks after words such as `Parfümeur.`.
 
 ## French
+
+After a question or exclamation, keep a lowercase reporting verb attached, as in `[!?] (?:dit|demanda|s['’]écria)\b`. Preserve the apostrophe in the French elision. A spaced closing guillemet can precede a short number and a capital, as in `[.!?]\s» (?=(?:[0-9]{1,3} )?\p{Lu})`. The new sentence begins at the number.
 
 Attach a separated closing guillemet or straight quote to the preceding sentence in `[.!?] [»"] (?=\p{Lu})`. Recover a lowercase restart after a long word with `\p{L}{6}\. (?=[a-z])`. The minimum length protects short abbreviations, though a longer abbreviation can still split. Protect dates like `av. J.-C.`.
 
@@ -45,11 +49,15 @@ Keep `Mgr. Dupont` together. Roman numerals at the ends of sentences may look li
 
 ## Spanish
 
+Keep `[!?] (?:repuso|exclamó|contestó)\b` with speech.
+
 `(?:Dra|Lic|Sra|Ing)\. +(?=\p{Lu})`
 
 Keep `Lic. García` together. A dash alone is too ambiguous to add a dialogue break here.
 
 ## Italian
+
+Keep reporting clauses such as `[!?] (?:disse|esclamò|rispose)\b`, even if an editor treats the response as a separate sentence.
 
 Treat `att. 157` as a numeric reference. Add a break at `\p{L}{6}\. (?=[a-z])` to accommodate prose whose next sentence starts lowercase. The length restriction is a heuristic and can miss short final words.
 
@@ -59,17 +67,23 @@ Protect professional titles. The numeric rule also handles `v. 1100`. Avoid gues
 
 ## Portuguese
 
+Keep `[!?] (?:perguntou|disse|gritou)\b` with speech, including hyphenated forms like *disse-lhe*.
+
 `(?:Exmo|Sra|Eng|Dra)\. +(?=\p{Lu})`
 
 Keep formal salutations intact. Bosque supplies Portuguese examples without a separate Brazilian score.
 
 ## Dutch
 
+Include older forms such as `[!?] (?:zeide|hernam|riep)\b`.
+
 `[.!?…] +(?='')`
 
 Keep a detached closing quote with its sentence. Add a start before double commas in traditional dialogue typography. `drs. Bakker` is a title and name.
 
 ## Polish
+
+Keep `[!?] (?:spytała|rzekł|zawołał)\b` with the reporting clause. Recognize a new turn with no space after the dash, as in `[.!?] (?=[–—]\p{Lu})`. A lowercase continuation does not trigger the addition.
 
 `(?:ul|im|prof)\. +(?=\p{Lu})`
 
@@ -135,6 +149,6 @@ Recognize spelled initials like `एन. सी. शर्मा`, including com
 
 ## Korean
 
-`(?:아요|네요|습니다|했다) (?!해도)(?=[가-힣])`
+`(?:아요|네요|습니다|했다) (?!(?:해도|하더|한다|하여|하면))(?=[가-힣])`
 
-Add a start after selected sentence endings before Hangul. Exclude `했다 해도` to avoid splitting a subordinate clause. Only Hangul is targeted. No Hanja-specific handling.
+Add a start after selected sentence endings before Hangul. Use the two-syllable continuation list to avoid splitting subordinate clauses and indirect speech, including `있다 하더라도`. Only selected classical endings license a break before a short number, as in `(?:나이다|니이다|소이다|리이다) (?=[0-9]{1,3} [가-힣])`. Only Hangul is targeted. No Hanja-specific handling.

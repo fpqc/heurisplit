@@ -38,6 +38,10 @@ PUD sample, warm desktop JVM, JDK 24 and ICU4J 76.1. Median of nine alternating 
 
 The pooled result is roughly **72–112 million UTF-16 units per second**. Android and native-throughput measurements are still open.
 
+## Multilingual prose
+
+[See the complete comparison](benchmark/languages.md) for fiction in eight non-English languages, paired Bible passages and all 17 non-English annotated sets. On the annotated sets the updated rules removed 69 extra splits at the cost of one additional missed break. Fiction counts measure changes, with selected examples reviewed separately.
+
 ## Ten independent fiction collections
 
 [The Gutenberg and Bible report](benchmark/prose.md) covers **14,463 fiction books by 4,019 catalogue authors**, sampled across eight languages, plus a separate test of 89 Bible editions in 16 languages. Each fiction author belongs to one rotation. We reviewed 400 English boundary decisions with splitter identities hidden. The books lack sentence annotations, so we report reviewed interruptions separately from raw disagreements.
@@ -246,7 +250,7 @@ The comparison uses JVM reference offsets and verifies that Rust slices cover al
 
 Rust, C, Zig and Odin implement the same [C ABI](native/heurisplit.h) independently. Each accepts the host's ICU offsets and a Unicode property callback. Generate trusted, little-endian UTF-16 rule packs with `python tools/generate.py`. Load the appropriate `build/packs/<language>.bin` as aligned host-order 16-bit words. Pass null for an unsupported locale. Use only intact generator output as the pack has no runtime bounds checking.
 
-The first word holds flags. Bit values 1 and 2 enable initials and uncased titles. Values 4, 8, 16 and 32 enable dialogue, ellipsis, Dutch quotes and Korean endings. Values 64 and 128 handle detached closing quotes. Value 256 requests plain ICU. Values 512, 1024, 2048 and 4096 enable English references, Turkish dialogue, French closers and lowercase restarts respectively. Other supported profiles use standard abbreviation filtering. Apply `hs_keep` to ICU starts, and union with `hs_suggest` after ASCII spaces for profiles with any flag in mask 7740. See the header for callback masks.
+The first word holds flags. Bit values 1 and 2 enable initials and uncased titles. Values 4, 8, 16 and 32 enable dialogue, ellipsis, Dutch quotes and Korean endings. Values 64 and 128 handle detached closing quotes. Value 256 requests plain ICU. Values 512, 1024, 2048 and 4096 enable English references, Turkish dialogue, French closers and lowercase restarts respectively. Value 8192 enables attached Polish dialogue dashes. Korean groups 8 and 9 hold two-character continuation prefixes and three-character endings before numbered text. Regenerate packs and rebuild native consumers together. Other supported profiles use standard abbreviation filtering. Apply `hs_keep` to ICU starts, and union with `hs_suggest` after ASCII spaces for profiles with any flag in mask 15932. See the header for callback masks.
 
 On Windows x64, put Clang, ld.lld.exe, rustc, Zig 0.14.1 and Odin dev-2026-12 on PATH. Run these after preparing the JVM distribution and samples.
 

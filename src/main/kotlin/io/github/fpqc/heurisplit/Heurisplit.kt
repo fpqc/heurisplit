@@ -12,6 +12,8 @@ internal class Rules(
     ordinals: String = "",
     bareSpeech: String = "",
     endings: String = "",
+    links: String = "",
+    numbered: String = "",
     val flags: Int = 0
 ) {
     val initials = flags and 1 != 0
@@ -29,6 +31,8 @@ internal class Rules(
         }
         return false
     }
+    val links = words(links)
+    val numbered = words(numbered)
     val ordinals = words(ordinals)
     val bareSpeech = words(bareSpeech)
     val titles = words(titles)
@@ -46,7 +50,7 @@ class Heurisplit(languageTag: String) {
     val locale: Locale = if (rules == null || rules.flags and 256 != 0) language else
         Locale.Builder().setLocale(language).setUnicodeLocaleKeyword("ss", "standard").build()
 
-    val needsSuggestions = rules != null && rules.flags and (60 or 512 or 1024 or 2048 or 4096) != 0
+    val needsSuggestions = rules != null && rules.flags and (60 or 512 or 1024 or 2048 or 4096 or 8192) != 0
 
     /** Start offsets in the unmodified string, in UTF-16 code units. One paragraph per call. */
     fun starts(text: String): IntArray = starts(text, BreakIterator.getSentenceInstance(locale))
@@ -82,6 +86,13 @@ class Heurisplit(languageTag: String) {
         return if (i > start+1 && i < t.length && t[i] == ']') i+1 else -1
     }
 
+    // A short standalone number can precede the next sentence. Keep its original offset.
+    private fun afterNumber(text: String, next: Int): Int {
+        var i = next
+        while (i < text.length && i-next < 3 && text[i] in '0'..'9') i++
+        return if (i > next && i < text.lastIndex && text[i] == ' ') i+1 else next
+    }
+
     /** Additional starts for punctuation or endings ICU may miss. */
     fun suggest(text: String, next: Int): Boolean {
         val r = rules ?: return false
@@ -91,14 +102,21 @@ class Heurisplit(languageTag: String) {
             for (gap in 4..6) if (citationEnd(text, next-gap) == next-1) return true
         }
         if (r.flags and 2048 != 0 && prev in "\u00bb\"" && next >= 4 &&
-            text[next-3] == ' ' && text[next-4] in ".!?" && text[next].isUpperCase()) return true
+            text[next-3].isWhitespace() && text[next-4] in ".!?" &&
+            text[afterNumber(text, next)].isUpperCase()) return true
         // A long word before the full stop reduces confusion with abbreviated titles.
         if (prev == '.' && r.flags and 4096 != 0 && next >= 8 &&
             text[next] in 'a'..'z' && (3..8).all { text[next-it].isLetter() }) return true
+        if (r.flags and 8192 != 0 && prev in ".!?" && text[next] in "–—" &&
+            next+1 < text.length && text[next+1].isUpperCase()) return true
         if (r.flags and 1024 != 0 && prev in ".!?" && text[next] in "-\u2013\u2014" &&
             next+1 < text.length && text[next+1].isUpperCase()) return true
-        if (r.flags and 32 != 0 && text[next] in '\uac00'..'\ud7a3' && !text.startsWith("\ud574\ub3c4", next)) {
-            return r.matchesEnding(text, next-1)
+        if (r.flags and 32 != 0) {
+            val start = afterNumber(text, next)
+            if (text[start] !in '가'..'힣') return false
+            if (start != next) return next >= 4 && text.substring(next-4,next-1) in r.numbered
+            if (!r.matchesEnding(text, next-1)) return false
+            return text.length-next < 2 || text.substring(next,next+2) !in r.links
         }
         if (prev == '\u2026' && r.flags and 8 != 0 && text[next].isUpperCase()) return true
         if (prev !in ".!?\u2026") return false
@@ -182,7 +200,9 @@ class Heurisplit(languageTag: String) {
 
     private fun wordAfter(text: String, next: Int): String {
         var end = next
-        while (end < text.length && end - next < 32 && text[end].wordChar()) end++
+        while (end < text.length && end - next < 32 && (text[end].wordChar() ||
+                (rules?.flags?.and(2048) == 2048 && end-next == 1 &&
+                 text[next] == 's' && text[end] in "'’"))) end++
         return text.substring(next, end)
     }
 

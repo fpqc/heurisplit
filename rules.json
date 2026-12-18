@@ -12,75 +12,88 @@
     "Dr Prof Hr Fr Dipl Ing Priv Doz Univ Med jur St Co Mr Mrs e.V v",
     "Bd Abb Nr S Art ca Abs Kap Tab Ziff",
     "z.B d.h bzw u.a",
-    "sagte fragte rief antwortete",
+    "sagte fragte rief antwortete schrie sprach erwiderte flüsterte entgegnete murmelte wiederholte bemerkte meinte",
     257,
-    "Januar Februar März April Mai Juni Juli August September Oktober November Dezember Jahrhundert"
+    "Januar Februar März April Mai Juni Juli August September Oktober November Dezember Jahrhundert",
+    "sagte fragte rief antwortete schrie sprach erwiderte flüsterte entgegnete murmelte wiederholte bemerkte meinte"
   ],
   "fr": [
     "M Mme Mlle MM Mmes Dr Pr St Ste Mr Me MMes Drs Prs Mgr av cf v",
     "fig vol chap art p t n pp ch",
     "p.ex c.à.d",
-    "dit demanda répondit cria",
-    6401
+    "dit demanda répondit cria reprit fit ajouta répéta répliqua murmura poursuivit expliqua déclara interrompit balbutia insista soupira demandai s'écria s’écria s'écrie s’écrie s'écriait s’écriait s'écrièrent s’écrièrent",
+    6401,
+    "",
+    "dit demanda répondit cria reprit fit ajouta répéta répliqua murmura poursuivit expliqua déclara interrompit balbutia insista soupira demandai s'écria s’écria s'écrie s’écrie s'écriait s’écriait s'écrièrent s’écrièrent"
   ],
   "es": [
     "Sr Sra Srta Dr Dra Prof Dña D Ud Uds Excmo Excma Ilmo Lic Ing Gral Arq",
     "fig pág págs art núm vol núms pp cap arts",
     "p.ej",
-    "dijo preguntó respondió gritó",
-    257
+    "dijo preguntó respondió gritó repuso exclamó contestó añadió murmuró replicó",
+    257,
+    "",
+    "dijo preguntó respondió gritó repuso exclamó contestó añadió murmuró replicó"
   ],
   "it": [
     "Sig Sig.ra Dott Dott.ssa Prof Prof.ssa Avv Ing Arch Cav On Sen Mons S Sigg Cod Proc St prof",
     "fig pag art cap vol v pp artt n att Civ tel",
     "p.es ad.es",
-    "disse chiese rispose gridò",
-    4097
+    "disse chiese rispose gridò esclamò sclamò replicò domandò soggiunse mormorò aggiunse",
+    4097,
+    "",
+    "disse chiese rispose gridò esclamò sclamò replicò domandò soggiunse mormorò aggiunse"
   ],
   "pt": [
     "Sr Sra Srta Dr Dra Prof Profa Eng Mr Srs Drs Exmo Exma Arq Pe dr eng dra prof",
     "fig pág art cap vol n pp arts págs séc",
     "p.ex",
-    "disse perguntou respondeu gritou",
-    257
+    "disse perguntou respondeu gritou exclamou replicou murmurou acrescentou tornou indagou",
+    257,
+    "",
+    "disse perguntou respondeu gritou exclamou replicou murmurou acrescentou tornou indagou"
   ],
   "nl": [
     "Dhr dhr Mevr mevr dr Dr Prof prof mr ir ds drs ing prof.dr mw mr.dr St Drs Mr Mrs",
     "fig nr blz p art afb pag par hfdst",
     "d.w.z o.a m.a.w i.v.m",
-    "zei vroeg riep antwoordde",
-    17
+    "zei vroeg riep antwoordde zeide roept hernam riepen mompelde sprak herhaalde zegt schreeuwde fluisterde",
+    17,
+    "",
+    "zei vroeg riep antwoordde zeide roept hernam riepen mompelde sprak herhaalde zegt schreeuwde fluisterde"
   ],
   "pl": [
     "dr prof inż mgr św ks gen im ul płk mjr bp hab al Prof kpt",
     "rys str nr art s ust godz pkt poz rozdz",
     "m.in tzn tj pt",
-    "powiedział powiedziała zapytał",
-    5
+    "powiedział powiedziała zapytał zapytała spytał spytała krzyknął krzyknęła zawołał zawołała rzekł rzekła odparł odparła odpowiedział odpowiedziała przerwał przerwała dodał dodała szepnął szepnęła mruknął mruknęła krzyknąłem odrzekł odrzekła wykrzyknął wykrzyknęła",
+    8197,
+    "",
+    "powiedział powiedziała zapytał zapytała spytał spytała krzyknął krzyknęła zawołał zawołała rzekł rzekła odparł odparła odpowiedział odpowiedziała przerwał przerwała dodał dodała szepnął szepnęła mruknął mruknęła krzyknąłem odrzekł odrzekła wykrzyknął wykrzyknęła"
   ],
   "ru": [
-    "г тов проф акад им ул ред пер доц просп о",
+    "г тов проф акад им ул ред пер доц просп о Дж",
     "рис стр гл с ст № табл вып т п ч",
     "т.е итал лат англ нем франц т.к т.н",
     "сказал сказала спросил",
     269
   ],
   "uk": [
-    "м проф ім вул акад пров доц ред просп с св о",
+    "м проф ім вул акад пров доц ред просп с св о Мр мр Дж",
     "рис стор ст с розд мал табл п",
     "т.з див напр англ",
     "сказав сказала запитав",
     9
   ],
   "be": [
-    "г праф імя вул акад рэж дац рэдакт пр",
+    "г праф імя вул акад рэж дац рэдакт пр Сп сп в Дж",
     "мал стар ст с табл арт",
     "г.зн напр",
     "сказаў сказала спытаў",
     1
   ],
   "et": [
-    "hr pr dr prof Dr prl dots prof.dr e v",
+    "hr pr dr prof Dr prl dots prof.dr e v nn",
     "lk nr joon ptk tabel kd tlk",
     "s.t nt s.o",
     "ütles küsis vastas",
@@ -90,17 +103,19 @@
     "Dr Prof Doç Av Sn Yrd Uzm Op Öğr Gör Arş Yrd.Doç",
     "s no şek mad sf sy bkz md",
     "örn",
-    "dedi sordu yanıtladı diye dedim dediğim",
+    "dedi sordu yanıtladı diye dedim dediğim dediler sordum yanıtladım deniyordu",
     1025,
     "",
-    "diye dedim dedi dediler sordu sordum"
+    "diye dedim dedi dediler sordu sordum yanıtladı dediğim yanıtladım deniyordu"
   ],
   "id": [
-    "Dr dr Prof Ir Bpk Sdr Jl Hj Drs Dra Ny Tb KH H Sdri K.H Jend Letjen Mr Mrs St Rd PT",
+    "Dr dr Prof Ir Bpk Sdr Jl Hj Drs Dra Ny Tb KH H Sdri K.H Jend Letjen Mr Mrs St Rd PT Pdt",
     "hlm no pasal hal jil bab",
     "a.n",
-    "kata tanya jawab ujar",
-    1
+    "kata tanya jawab ujar tanyanya katanya jawabnya ujarnya sahutnya serunya",
+    1,
+    "",
+    "kata tanya jawab ujar tanyanya katanya jawabnya ujarnya sahutnya serunya"
   ],
   "vi": [
     "TS ThS PGS GS PGS.TS BS Tp TP tp TSKH Th.S BS.CK",
@@ -117,7 +132,7 @@
     2
   ],
   "hi": [
-    "डॉ प्रो श्री सु स्व ए बी सी डी ई एफ जी एच आई जे के एल एम एन ओ पी क्यू आर एस टी यू वी डब्ल्यू एक्स वाई ज़ेड जेड डब्लू जी.टी",
+    "डॉ प्रो श्री सु स्व ए बी सी डी ई एफ जी एच आई जे के एल एम एन ओ पी क्यू आर एस टी यू वी डब्ल्यू एक्स वाई ज़ेड जेड डब्लू जी.टी डा डबल्यू",
     "पृ पृष्ठ क्र अ सं",
     "",
     "उसने उन्होंने",
@@ -131,6 +146,8 @@
     34,
     "",
     "하고 라고 하며 물었다 말했다 외쳤다",
-    "어요 세요 네요 해요 예요 에요 고요 군요 아요 나요 죠 습니다 었다 한다 했다 됐다 이다 있다 없다 합니다 니다"
+    "어요 세요 네요 해요 예요 에요 고요 군요 아요 나요 죠 습니다 었다 한다 했다 됐다 이다 있다 없다 합니다 니다",
+    "해도 하여 하더 하시 함은 한다 하고 하는 하며 하였 해서 하면 하니 했다",
+    "나이다 니이다 소이다 리이다"
   ]
 }

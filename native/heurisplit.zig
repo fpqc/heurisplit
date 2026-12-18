@@ -59,7 +59,9 @@ export fn hs_keep(pack: ?Ptr, t: Ptr, n: u32, next: u32, cls: Class) c_int {
     }
     var stop = next;
     var roman = true;
-    while (stop < n and stop - next < 32 and cls(t[stop]) & 18 != 0) : (stop += 1) {
+    while (stop < n and stop - next < 32 and (cls(t[stop]) & 18 != 0 or
+        (p[0] & 2048 != 0 and stop - next == 1 and t[next] == 115 and (t[stop] == 39 or t[stop] == 8217)))) : (stop += 1)
+    {
         switch (t[stop]) {
             'I', 'V', 'X', 'L', 'C', 'D', 'M' => {},
             else => roman = false,
@@ -114,15 +116,23 @@ export fn hs_suggest(pack: ?Ptr, t: Ptr, n: u32, x: u32, cls: Class) c_int {
     if (p[0] & 512 != 0 and t[x - 2] == 93 and cls(t[x]) & 4 != 0 and
         ((x >= 4 and citation_end(t, n, x - 4) == x - 1) or (x >= 5 and citation_end(t, n, x - 5) == x - 1) or
             (x >= 6 and citation_end(t, n, x - 6) == x - 1))) return 1;
-    if (p[0] & 2048 != 0 and (t[x - 2] == 187 or t[x - 2] == 34) and x >= 4 and t[x - 3] == 32 and
-        (t[x - 4] == 46 or t[x - 4] == 33 or t[x - 4] == 63) and cls(t[x]) & 4 != 0) return 1;
+    var start = x;
+    if (p[0] & (2048 | 32) != 0) {
+        while (start < n and start - x < 3 and t[start] >= 48 and t[start] <= 57) : (start += 1) {}
+        start = if (start > x and start < n - 1 and t[start] == 32) start + 1 else x;
+    }
+    if (p[0] & 8192 != 0 and n - x >= 2 and (t[x - 2] == 46 or t[x - 2] == 33 or t[x - 2] == 63) and
+        (t[x] == 8211 or t[x] == 8212) and cls(t[x + 1]) & 4 != 0) return 1;
+    if (p[0] & 2048 != 0 and (t[x - 2] == 187 or t[x - 2] == 34) and x >= 4 and cls(t[x - 3]) & 1 != 0 and
+        (t[x - 4] == 46 or t[x - 4] == 33 or t[x - 4] == 63) and cls(t[start]) & 4 != 0) return 1;
     if (p[0] & 1024 != 0 and (t[x - 2] == 46 or t[x - 2] == 33 or t[x - 2] == 63) and n - x >= 2 and
         (t[x] == 45 or t[x] == 8211 or t[x] == 8212) and cls(t[x + 1]) & 4 != 0) return 1;
     if (p[0] & 4096 != 0 and t[x - 2] == 46 and x >= 8 and t[x] >= 97 and t[x] <= 122 and
         cls(t[x - 3]) & 2 != 0 and cls(t[x - 4]) & 2 != 0 and cls(t[x - 5]) & 2 != 0 and cls(t[x - 6]) & 2 != 0 and cls(t[x - 7]) & 2 != 0 and cls(t[x - 8]) & 2 != 0) return 1;
-    if (p[0] & 32 != 0 and t[x] >= 0xac00 and t[x] <= 0xd7a3 and !(t[x] == 0xd574 and n - x > 1 and t[x + 1] == 0xb3c4)) {
+    if (p[0] & 32 != 0 and t[start] >= 0xac00 and t[start] <= 0xd7a3) {
+        if (start != x) return @intFromBool(x >= 4 and has(p, 9, t[x - 4 .. x - 1]));
         for (1..4) |i| {
-            if (i < x and has(p, 7, t[x - 1 - i .. x - 1])) return 1;
+            if (i < x and has(p, 7, t[x - 1 - i .. x - 1])) return @intFromBool(n - x < 2 or !has(p, 8, t[x .. x + 2]));
         }
         return 0;
     }
