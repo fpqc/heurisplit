@@ -47,7 +47,7 @@ For speech, an interruption inside a sentence costs more than joining two senten
 | [Arabic](titles/ar.txt) | 82 | 146 → 144 | 0 → 0 | 146.0 | 144.0 | 1.4% |
 | [Belarusian](titles/be.txt) | 575 | 66 → 53 | 139 → 141 | 107.7 | 95.3 | 11.5% |
 | [German](titles/de.txt) | 814 | 33 → 7 | 149 → 113 | 77.7 | 40.9 | 47.4% |
-| [English](titles/en.txt) | 857 | 45 → 31 | 43 → 43 | 57.9 | 43.9 | 24.2% |
+| [English GUM](titles/en.txt) | 857 | 45 → 29 | 43 → 43 | 57.9 | 41.9 | 27.6% |
 | [Spanish](titles/es.txt) | 1358 | 22 → 11 | 73 → 64 | 43.9 | 30.2 | 31.2% |
 | [Estonian](titles/et.txt) | 2670 | 122 → 56 | 264 → 264 | 201.2 | 135.2 | 32.8% |
 | [French](titles/fr.txt) | 346 | 7 → 6 | 30 → 26 | 16.0 | 13.8 | 13.7% |
@@ -62,11 +62,15 @@ For speech, an interruption inside a sentence costs more than joining two senten
 | [Turkish](titles/tr.txt) | 882 | 62 → 28 | 45 → 45 | 75.5 | 41.5 | 45.0% |
 | [Ukrainian](titles/uk.txt) | 569 | 29 → 10 | 24 → 20 | 36.2 | 16.0 | 55.8% |
 | [Vietnamese](titles/vi.txt) | 666 | 52 → 4 | 17 → 34 | 57.1 | 14.2 | 75.1% |
-| **Pooled** | **22,448** | **1,203 → 500** | **2,168 → 1,287** | **1,853.4** | **886.1** | **52.2%** |
+| **Pooled** | **22,448** | **1,203 → 498** | **2,168 → 1,287** | **1,853.4** | **884.1** | **52.3%** |
 
 These are development benchmarks on the [Universal Dependencies](https://universaldependencies.org/) r2.16 test splits listed in [sources.json](tools/sources.json), with a local English GUM test file. The harness joins up to six annotated sentences with a space, respecting explicit document and paragraph breaks. Only interior boundaries count. Test scores were inspected during development, so these are not blind estimates of accuracy on novels. Pooled scores weight larger samples more heavily. Compare costs within a row. Arabic in particular includes multi-statement annotated units. Vietnamese trades more missed breaks for fewer interruptions.
 
-The separate [64-case English challenge](benchmark/english.tsv) went from 25 extra splits and zero misses to zero extra splits and four misses. Cost fell from 25 to 1.2.
+Of the 29 remaining English GUM extra splits, 17 preceded bracketed citations, six followed list numbers, two followed bracketed initials, two occurred in *Democracy Now!* and two involved conversational punctuation.
+
+Adding legal `v.` removed two extra splits without adding a miss.
+
+The separate synthetic [64-case English challenge](benchmark/english.tsv) went from 25 extra splits and zero misses to zero extra splits and four misses. Cost fell from 25 to 1.2.
 
 A read-only EPUB robustness run processed all 17,987 books and fixtures, covering 32,613,673 text blocks. It measures processing coverage only. The [title lists](titles/) include the inventory across all languages, including unsupported languages, and the labeled dataset names. Repeated titles can represent different editions. No book files or treebank text are bundled.
 
@@ -99,7 +103,7 @@ python tools/native.py
 python tools/parity.py build/dev build/test
 ```
 
-All four DLLs matched Kotlin on **468,639 positions each**, checking both decisions on the same candidate offsets and selected additional gaps. This tests decision parity with the Python Unicode callback on this dataset. Different ICU versions may propose different offsets.
+All four DLLs matched Kotlin on **468,659 positions each**, checking both decisions on the same candidate offsets and selected additional gaps. This tests decision parity with the Python Unicode callback on this dataset. Different ICU versions may propose different offsets.
 
 ## Public domain
 

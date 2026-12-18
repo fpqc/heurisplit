@@ -13,6 +13,14 @@ class LibraryTest {
         assertTrue(splitter.keep("St.", 3))
     }
 
+    @Test fun reusePerWorker() {
+        val splitter = Heurisplit("en")
+        val iterator = java.text.BreakIterator.getSentenceInstance(splitter.locale)
+        for (text in listOf("Dr. Jones arrived. We left.", "", "  A. Smith waits.", "Next. Again.")) {
+            assertContentEquals(splitter.starts(text), splitter.starts(text, iterator))
+        }
+    }
+
     @Test fun fallback() {
         for (language in listOf("und", "zh-Hans", "ja")) {
             assertFalse(Heurisplit.supports(language))

@@ -49,8 +49,10 @@ class Heurisplit(languageTag: String) {
     val needsSuggestions = rules != null && rules.flags and 60 != 0
 
     /** Start offsets in the unmodified string, in UTF-16 code units. One paragraph per call. */
-    fun starts(text: String): IntArray {
-        val iterator = BreakIterator.getSentenceInstance(locale)
+    fun starts(text: String): IntArray = starts(text, BreakIterator.getSentenceInstance(locale))
+
+    /** Reuse an iterator created for [locale] across paragraphs on a single worker. */
+    fun starts(text: String, iterator: BreakIterator): IntArray {
         iterator.setText(text)
         val result = ArrayList<Int>()
         var start = iterator.first()

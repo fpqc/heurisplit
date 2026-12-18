@@ -14,9 +14,9 @@ These regexes illustrate local contexts. The code uses bounded scans and literal
 
 ## English
 
-`(?:St|Messrs|Lieut|Dr|Supt)\. +(?=\p{Lu})`
+`(?:St|Messrs|Lieut|Dr|Supt|v)\. +(?=\p{Lu})`
 
-Keep titles with names, including `St. John` and `Lieut. Dan`. A reference such as `vol. II` needs a numeral. A sentence ending in `St.` for street can still be ambiguous.
+Keep titles with names, including `St. John` and `Lieut. Dan`. Lowercase `v.` joins capitalized litigant names, as in `Wade v. Jacobs`. A reference such as `vol. II` needs a numeral. A sentence ending in `St.` for street can still be ambiguous.
 
 ## German
 
