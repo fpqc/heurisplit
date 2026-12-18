@@ -14,9 +14,20 @@ has :: proc "contextless" (p: [^]u16, group: u16, word: []u16) -> bool {
     return false
 }
 
+citation_end :: proc "contextless" (t: [^]u16, n, start: u32) -> u32 {
+    if start<2 || t[start]!=91 || t[start-1]!=32 ||
+        (t[start-2]!=46 && t[start-2]!=33 && t[start-2]!=63) { return 0 }
+    i := start+1
+    for i<n && i-start<=3 && t[i]>=48 && t[i]<=57 { i+=1 }
+    if i>start+1 && i<n && t[i]==93 { return i+1 }
+    return 0
+}
+
 @(export)
 hs_keep :: proc "c" (p, t: [^]u16, n, next: u32, cls: Class) -> i32 {
     if p == nil || next == 0 || next >= n { return 1 }
+    if p[0]&1024!=0 && t[next-1]==63 && cls(u32(t[next]))&2!=0 &&
+        (next==1 || cls(u32(t[next-2]))&1!=0) { return 0 }
     end := next
     for end > 0 && cls(u32(t[end-1])) & 1 != 0 {
         end -= 1
@@ -25,6 +36,11 @@ hs_keep :: proc "c" (p, t: [^]u16, n, next: u32, cls: Class) -> i32 {
         }
     }
     if end == 0 || end == next { return 1 }
+    if p[0]&512!=0 && citation_end(t,n,next)>0 { return 0 }
+    if p[0]&512!=0 && t[end-1]==93 && end>=4 && t[end-2]==46 && cls(u32(t[end-3]))&4!=0 &&
+        (t[end-4]==91 || t[end-4]==32) && cls(u32(t[next]))&4!=0 { return 0 }
+    if p[0]&2048!=0 && (t[end-1]==46 || t[end-1]==33 || t[end-1]==63) &&
+        (t[next]==187 || t[next]==34) && (n-next==1 || cls(u32(t[next+1]))&1!=0 || t[next+1]==46) { return 0 }
     c0 := t[end-1]
     if c0==46 || c0==33 || c0==63 || c0==8230 {
         if p[0]&16!=0 && n-next>1 && t[next]==39 && t[next+1]==39 { return 0 }
@@ -81,6 +97,15 @@ hs_keep :: proc "c" (p, t: [^]u16, n, next: u32, cls: Class) -> i32 {
 @(export)
 hs_suggest :: proc "c" (p, t: [^]u16, n, x: u32, cls: Class) -> i32 {
     if p == nil || x<2 || x>=n || t[x-1]!=32 { return 0 }
+    if p[0]&512!=0 && t[x-2]==93 && cls(u32(t[x]))&4!=0 &&
+        ((x>=4 && citation_end(t,n,x-4)==x-1) || (x>=5 && citation_end(t,n,x-5)==x-1) ||
+        (x>=6 && citation_end(t,n,x-6)==x-1)) { return 1 }
+    if p[0]&2048!=0 && (t[x-2]==187 || t[x-2]==34) && x>=4 && t[x-3]==32 &&
+        (t[x-4]==46 || t[x-4]==33 || t[x-4]==63) && cls(u32(t[x]))&4!=0 { return 1 }
+    if p[0]&1024!=0 && (t[x-2]==46 || t[x-2]==33 || t[x-2]==63) && n-x>=2 &&
+        (t[x]==45 || t[x]==8211 || t[x]==8212) && cls(u32(t[x+1]))&4!=0 { return 1 }
+    if p[0]&4096!=0 && t[x-2]==46 && x>=8 && t[x]>=97 && t[x]<=122 &&
+        cls(u32(t[x-3]))&2!=0 && cls(u32(t[x-4]))&2!=0 && cls(u32(t[x-5]))&2!=0 && cls(u32(t[x-6]))&2!=0 && cls(u32(t[x-7]))&2!=0 && cls(u32(t[x-8]))&2!=0 { return 1 }
     if p[0]&32!=0 && t[x]>=0xac00 && t[x]<=0xd7a3 && !(t[x]==0xd574 && n-x>1 && t[x+1]==0xb3c4) {
         for i: u32 = 1; i <= 3 && i<x; i += 1 {
             if has(p,7,t[x-1-i:x-1]) { return 1 }

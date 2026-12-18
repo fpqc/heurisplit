@@ -4,7 +4,7 @@
     "vol ch sec pt fig no art p pp chap figs vols nos eds",
     "e.g i.e a.k.a",
     "he she they we you it said asked cried replied whispered shouted answered murmured called exclaimed yelled demanded added continued",
-    1
+    513
   ],
   "de": [
     "Dr Prof Hr Fr Dipl Ing Priv Doz Univ Med jur",
@@ -15,11 +15,11 @@
     "Januar Februar März April Mai Juni Juli August September Oktober November Dezember Jahrhundert"
   ],
   "fr": [
-    "M Mme Mlle MM Mmes Dr Pr St Ste Mr Me MMes Drs Prs Mgr",
+    "M Mme Mlle MM Mmes Dr Pr St Ste Mr Me MMes Drs Prs Mgr av",
     "fig vol chap art p t n pp ch",
     "p.ex c.à.d",
     "dit demanda répondit cria",
-    257
+    6401
   ],
   "es": [
     "Sr Sra Srta Dr Dra Prof Dña D Ud Uds Excmo Excma Ilmo Lic Ing Gral Arq",
@@ -30,10 +30,10 @@
   ],
   "it": [
     "Sig Sig.ra Dott Dott.ssa Prof Prof.ssa Avv Ing Arch Cav On Sen Mons S Sigg",
-    "fig pag art cap vol v pp artt n",
+    "fig pag art cap vol v pp artt n att",
     "p.es ad.es",
     "disse chiese rispose gridò",
-    1
+    4097
   ],
   "pt": [
     "Sr Sra Srta Dr Dra Prof Profa Eng Mr Srs Drs Exmo Exma Arq Pe",
@@ -89,7 +89,7 @@
     "s no şek mad sf sy bkz md",
     "örn",
     "dedi sordu yanıtladı diye dedim dediğim",
-    1,
+    1025,
     "",
     "diye dedim dedi dediler sordu sordum"
   ],
@@ -108,8 +108,8 @@
     128
   ],
   "ar": [
-    "د أ أ.د م بروف",
-    "ص ج رقم ط مج جـ",
+    "د أ أ.د م بروف و ج",
+    "ص ج رقم ط مج جـ صف ع",
     "",
     "قال قالت سأل سألت أجاب صرخ",
     2

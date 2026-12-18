@@ -11,6 +11,14 @@ unsafe fn contains(mut p: *const u16, group: u16, word: &[u16]) -> bool {
     false
 }
 
+unsafe fn citation_end(text: *const u16, n: usize, start: usize) -> usize {
+    let t = |i: usize| *text.add(i);
+    if start<2 || t(start)!=91 || t(start-1)!=32 || !matches!(t(start-2),46|33|63) { return 0; }
+    let mut i=start+1;
+    while i<n && i-start<=3 && (48..=57).contains(&t(i)) { i+=1; }
+    if i>start+1 && i<n && t(i)==93 { i+1 } else { 0 }
+}
+
 /// # Safety
 /// Supply a complete generated pack or null and n readable UTF-16 units.
 #[no_mangle]
@@ -19,12 +27,19 @@ pub unsafe extern "C" fn hs_keep(p: *const u16, text: *const u16, n: u32, next: 
     let at = next as usize;
     let get = |i: usize| *text.add(i);
     let has = |i: usize, mask| cls(get(i) as u32) & mask != 0;
+    if *p&1024!=0 && get(at-1)==63 && cls(get(at) as u32)&2!=0 &&
+        (at==1 || cls(get(at-2) as u32)&1!=0) { return 0; }
     let mut end = at;
     while end > 0 && has(end-1, 1) {
         end -= 1;
         if matches!(get(end), 10|13|8232|8233) { return 1; }
     }
     if end == 0 || end == at { return 1; }
+    if *p&512!=0 && citation_end(text,n as usize,at)>0 { return 0; }
+    if *p&512!=0 && get(end-1)==93 && end>=4 && get(end-2)==46 && cls(get(end-3) as u32)&4!=0 &&
+        (get(end-4)==91 || get(end-4)==32) && cls(get(at) as u32)&4!=0 { return 0; }
+    if *p&2048!=0 && (get(end-1)==46 || get(end-1)==33 || get(end-1)==63) &&
+        (get(at)==187 || get(at)==34) && (n as usize-at==1 || cls(get(at+1) as u32)&1!=0 || get(at+1)==46) { return 0; }
     let last = get(end-1);
     if matches!(last,46|33|63|8230) {
         if *p&16!=0 && n-next>1 && get(at)==39 && get(at+1)==39 { return 0; }
@@ -75,6 +90,15 @@ pub unsafe extern "C" fn hs_suggest(p: *const u16, text: *const u16, n: u32, nex
     let x = next as usize;
     let t = |i: usize| *text.add(i);
     if p.is_null() || x<2 || next>=n || t(x-1)!=32 { return 0; }
+    if *p&512!=0 && t(x-2)==93 && cls(t(x) as u32)&4!=0 &&
+        ((x>=4 && citation_end(text,n as usize,x-4)==x-1) || (x>=5 && citation_end(text,n as usize,x-5)==x-1) ||
+        (x>=6 && citation_end(text,n as usize,x-6)==x-1)) { return 1; }
+    if *p&2048!=0 && (t(x-2)==187 || t(x-2)==34) && x>=4 && t(x-3)==32 &&
+        (t(x-4)==46 || t(x-4)==33 || t(x-4)==63) && cls(t(x) as u32)&4!=0 { return 1; }
+    if *p&1024!=0 && (t(x-2)==46 || t(x-2)==33 || t(x-2)==63) && n as usize-x>=2 &&
+        (t(x)==45 || t(x)==8211 || t(x)==8212) && cls(t(x+1) as u32)&4!=0 { return 1; }
+    if *p&4096!=0 && t(x-2)==46 && x>=8 && t(x)>=97 && t(x)<=122 &&
+        cls(t(x-3) as u32)&2!=0 && cls(t(x-4) as u32)&2!=0 && cls(t(x-5) as u32)&2!=0 && cls(t(x-6) as u32)&2!=0 && cls(t(x-7) as u32)&2!=0 && cls(t(x-8) as u32)&2!=0 { return 1; }
     if *p&32!=0 && (0xac00..=0xd7a3).contains(&t(x)) && !(t(x)==0xd574 && n-next>1 && t(x+1)==0xb3c4) {
         for i in 1..=3 {
             if i<x && contains(p,7,core::slice::from_raw_parts(text.add(x-1-i),i)) { return 1; }

@@ -46,7 +46,7 @@ class Heurisplit(languageTag: String) {
     val locale: Locale = if (rules == null || rules.flags and 256 != 0) language else
         Locale.Builder().setLocale(language).setUnicodeLocaleKeyword("ss", "standard").build()
 
-    val needsSuggestions = rules != null && rules.flags and 60 != 0
+    val needsSuggestions = rules != null && rules.flags and (60 or 512 or 1024 or 2048 or 4096) != 0
 
     /** Start offsets in the unmodified string, in UTF-16 code units. One paragraph per call. */
     fun starts(text: String): IntArray = starts(text, BreakIterator.getSentenceInstance(locale))
@@ -74,11 +74,29 @@ class Heurisplit(languageTag: String) {
         return result.toIntArray()
     }
 
+    // Closed numeric references only. Years and free-form bracketed prose stay independent.
+    private fun citationEnd(t: String, start: Int): Int {
+        if (start < 2 || t[start] != '[' || t[start-1] != ' ' || t[start-2] !in ".!?") return -1
+        var i = start + 1
+        while (i < t.length && i-start <= 3 && t[i] in '0'..'9') i++
+        return if (i > start+1 && i < t.length && t[i] == ']') i+1 else -1
+    }
+
     /** Additional starts for punctuation or endings ICU may miss. */
     fun suggest(text: String, next: Int): Boolean {
         val r = rules ?: return false
         if (next < 2 || next >= text.length || text[next-1] != ' ') return false
         val prev = text[next-2]
+        if (prev == ']' && r.flags and 512 != 0 && text[next].isUpperCase()) {
+            for (gap in 4..6) if (citationEnd(text, next-gap) == next-1) return true
+        }
+        if (r.flags and 2048 != 0 && prev in "\u00bb\"" && next >= 4 &&
+            text[next-3] == ' ' && text[next-4] in ".!?" && text[next].isUpperCase()) return true
+        // A long word before the full stop reduces confusion with abbreviated titles.
+        if (prev == '.' && r.flags and 4096 != 0 && next >= 8 &&
+            text[next] in 'a'..'z' && (3..8).all { text[next-it].isLetter() }) return true
+        if (r.flags and 1024 != 0 && prev in ".!?" && text[next] in "-\u2013\u2014" &&
+            next+1 < text.length && text[next+1].isUpperCase()) return true
         if (r.flags and 32 != 0 && text[next] in '\uac00'..'\ud7a3' && !text.startsWith("\ud574\ub3c4", next)) {
             return r.matchesEnding(text, next-1)
         }
@@ -93,6 +111,9 @@ class Heurisplit(languageTag: String) {
     fun keep(text: String, next: Int): Boolean {
         val r = rules ?: return true
         if (next <= 0 || next >= text.length) return true
+        // An isolated leading question mark attached to a word is not a whole utterance.
+        if (r.flags and 1024 != 0 && text[next-1] == '?' && text[next].isLetter() &&
+            (next == 1 || text[next-2].isWhitespace())) return false
         var end = next
         while (end > 0 && text[end - 1].isWhitespace()) {
             if (text[end - 1] in "\r\n\u2028\u2029") return true
@@ -100,6 +121,11 @@ class Heurisplit(languageTag: String) {
         }
         if (end == 0 || end == next) return true
         val last = text[end - 1]
+        if (r.flags and 512 != 0 && last == ']' && end >= 4 && text[end-2] == '.' &&
+            text[end-3].isUpperCase() && text[end-4] in "[ " && text[next].isUpperCase()) return false
+        if (r.flags and 512 != 0 && citationEnd(text, next) > 0) return false
+        if (r.flags and 2048 != 0 && last in ".!?" && text[next] in "\u00bb\"" &&
+            (next+1 == text.length || text[next+1].isWhitespace() || text[next+1] == '.')) return false
         if (last in ".!?\u2026") {
             if (r.flags and 16 != 0 && text.startsWith("''", next)) return false
             val closer = (r.flags and 64 != 0 && text[next] == '\u201d') ||
