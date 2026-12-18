@@ -38,6 +38,12 @@ PUD sample, warm desktop JVM, JDK 24 and ICU4J 76.1. Median of nine alternating 
 
 The pooled result is roughly **72–112 million UTF-16 units per second**. Android and native-throughput measurements are still open.
 
+## Ten independent fiction collections
+
+[The Gutenberg and Bible report](benchmark/prose.md) covers **14,463 fiction books by 4,019 catalogue authors**, sampled across eight languages, plus a separate test of 89 Bible editions in 16 languages. Each fiction author belongs to one rotation. We reviewed 400 English boundary decisions with splitter identities hidden. The books lack sentence annotations, so we report reviewed interruptions separately from raw disagreements.
+
+A follow-up expanded lowercase dialogue tags after quoted questions and exclamations. In a random review of 100 changed decisions on additional paragraphs, all 100 kept speech with its attribution. This is a targeted check of the change. The annotated benchmarks below predate this update.
+
 ## Ten batches across 18 languages
 
 We tuned on batches 1–7, [froze the rules](https://github.com/fpqc/heurisplit/commit/b06f8e68904a2f864a7055c6fb9a69fe6183c462), then opened batches 8–10. Each cell shows **extra splits / missed breaks**. Cost counts each extra split as 1 and each miss as 0.3.

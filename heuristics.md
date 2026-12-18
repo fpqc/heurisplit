@@ -19,6 +19,8 @@ These regexes illustrate local contexts. The code uses bounded scans and literal
 
 ## English
 
+After quoted questions and exclamations, match lowercase reporting verbs directly, including `[!?][”’"'] (inquired|retorted|repeated|muttered|says)\b`. The list is case-sensitive. “Returned books filled the counter” stays independent. A following lowercase verb can still start a new thought, especially in unconventional dialogue.
+
 Keep a quoted question or exclamation with a capitalized speaker and a reporting verb, as in `[!?]” \p{Lu}\p{L}* (said|asked|cried)\b`. Preserve the break before an independent action like “Pete nodded.” Other examples in the new packs include German `St. Gallen`, Dutch `Drs. Jansen` and Hindi spelled-out initials such as `बी. सी.`.
 
 Move a proposed break before a short numeric reference to the far side of it, as in `[.!?] \[\d{1,3}\] (?=\p{Lu})`. At paragraph end the citation remains attached. Years and bracketed prose are independent. Keep a bracketed capital initial with the next name, as in `[John F.] Smith`. Ranges and multi-reference clusters remain open cases.
