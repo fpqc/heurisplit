@@ -1,0 +1,8 @@
+.gradle/
+.kotlin/
+build/
+__pycache__/
+*.epub
+*.conllu
+*.jar
+!gradle/wrapper/gradle-wrapper.jar

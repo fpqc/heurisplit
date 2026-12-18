@@ -1,0 +1,20 @@
+{
+  "en": "English-GUM",
+  "de": "German-GSD",
+  "fr": "French-GSD",
+  "es": "Spanish-AnCora",
+  "it": "Italian-ISDT",
+  "pt": "Portuguese-Bosque",
+  "nl": "Dutch-Alpino",
+  "pl": "Polish-PDB",
+  "ru": "Russian-SynTagRus",
+  "uk": "Ukrainian-IU",
+  "be": "Belarusian-HSE",
+  "et": "Estonian-EDT",
+  "tr": "Turkish-IMST",
+  "id": "Indonesian-GSD",
+  "vi": "Vietnamese-VTB",
+  "ar": "Arabic-PADT",
+  "hi": "Hindi-HDTB",
+  "ko": "Korean-GSD"
+}
