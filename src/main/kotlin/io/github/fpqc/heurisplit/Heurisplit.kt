@@ -9,9 +9,13 @@ internal class Rules(
     references: String = "",
     continuations: String = "",
     attributes: String = "",
+    ordinals: String = "",
+    bareSpeech: String = "",
     val initials: Boolean = false,
     val uncased: Boolean = false
 ) {
+    val ordinals = words(ordinals)
+    val bareSpeech = words(bareSpeech)
     val titles = words(titles)
     val references = words(references)
     val continuations = words(continuations)
@@ -56,7 +60,9 @@ class Heurisplit(languageTag: String) {
         if (last in "”’»\"'“" && end >= 2 && text[end - 2] in "!?؟") {
             return wordAfter(text, next) !in r.attributes
         }
+        if (last == '!' || last == '?') return wordAfter(text, next) !in r.bareSpeech
         if (last != '.') return true
+        if (end >= 2 && text[end - 2].isDigit()) return wordAfter(text, next) !in r.ordinals
         var first = end - 1
         while (first > 0 && (text[first - 1].wordChar() || text[first - 1] == '.')) {
             if (end - first >= 16) return true
@@ -69,6 +75,7 @@ class Heurisplit(languageTag: String) {
         val cp = text.codePointAt(next)
         if (!Character.isUpperCase(cp) && !(r.uncased && Character.isLetter(cp))) return true
         if (word in r.titles) return false
+        if (first > 0 && text[first-1].isDigit()) return true
         return !(r.initials && word.indices.all { if (it % 2 == 0) word[it].isUpperCase() else word[it] == '.' }
             && word.length % 2 == 1)
     }

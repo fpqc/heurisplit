@@ -17,7 +17,7 @@ public final class Bench {
 
     static void run(Path path, String tag, String mode, PrintWriter vectors) throws Exception {
         var filter = new Heurisplit(tag);
-        var icu = BreakIterator.getSentenceInstance(filter.getLocale());
+        var icu = BreakIterator.getSentenceInstance(Boolean.getBoolean("plain") ? Locale.forLanguageTag(tag) : filter.getLocale());
         var baseline = new Score();
         var result = new Score();
         int rows = 0, gold = 0;
@@ -39,7 +39,10 @@ public final class Bench {
                 if (filter.keep(text, pos)) kept.add(pos);
             }
             if (Boolean.getBoolean("audit")) {
-                for (int pos : proposed) if (kept.contains(pos) != expected.contains(pos)) {
+                System.err.println(tag+"\t"+expected+"\t"+proposed+"\t"+kept+"\t"+text);
+            }
+            if (Boolean.getBoolean("missed")) {
+                for (int pos : expected) if (!kept.contains(pos)) {
                     String before = text.substring(0,pos).stripTrailing();
                     String token = before.substring(before.lastIndexOf(" ")+1);
                     System.err.println(tag+"\t"+(kept.contains(pos) ? "+" : "-")+"\t"+token+"\t"+text.substring(pos).split(" ",2)[0]);
