@@ -145,3 +145,26 @@ hs_suggest :: proc "c" (p, t: [^]u16, n, x: u32, cls: Class) -> i32 {
     if p[0]&16!=0 && n-x>=2 && t[x]==44 && t[x+1]==44 { return 1 }
     return i32(p[0]&4!=0 && n-x>=3 && (t[x]==45 || t[x]==8211 || t[x]==8212) && t[x+1]==32 && cls(u32(t[x+2]))&4!=0)
 }
+
+@(export)
+hs_compact :: proc "c" (p, t: [^]u16, n: u32, starts: [^]u32, count: u32) -> u32 {
+    if p==nil || count<2 || p[1]!=10 { return count }
+    write: u32 = 0
+    fresh, spoken := true, false
+    for i: u32 = 0; i<count; i+=1 {
+        a := starts[i]
+        b := n
+        if i+1<count { b=starts[i+1] }
+        content := false
+        for ch in t[a:b] {
+            k := 0
+            for k<int(p[2]) && ch!=p[3+k] { k+=1 }
+            if k==int(p[2]) { content=true; break }
+        }
+        if fresh || (spoken && content) { starts[write]=a; write+=1 }
+        for b>a && (t[b-1]==32 || t[b-1]==9 || t[b-1]==160 || t[b-1]==8239) { b-=1 }
+        fresh=b>a && (t[b-1]==13 || t[b-1]==10 || t[b-1]==8232 || t[b-1]==8233)
+        spoken=!fresh && (spoken || content)
+    }
+    return write
+}

@@ -17,6 +17,11 @@ def generate():
     for tag, (titles, refs, joins, speech, flags, *extra) in json.loads((ROOT / 'rules.json').read_text('utf8')).items():
         groups = [titles, expand(refs), expand(joins), speech, *(extra + [""] * 5)[:5]]
         data = [flags]
+        # Optional leading record for the post-segmentation pass.
+        marks = extra[5] if len(extra) > 5 else ""
+        if marks:
+            assert len(marks) < 65536 and all(ord(c) < 65536 for c in marks)
+            data.extend([10, len(marks), *map(ord, marks)])
         for number, group in enumerate(groups, 1):
             for word in group.split():
                 assert all(ord(c) < 65536 for c in word) and len(word) <= (32 if number == 4 else 3 if number == 7 else 15)
@@ -26,7 +31,8 @@ def generate():
         data.append(0)
         (directory / (tag + ".bin")).write_bytes(struct.pack(f"<{len(data)}H", *data))
         args = ", ".join(json.dumps(g, ensure_ascii=False) for g in groups)
-        rows.append(f'    "{tag}" to Rules({args}, {flags}),')
+        suffix = ", " + json.dumps(marks, ensure_ascii=False) if marks else ""
+        rows.append(f'    "{tag}" to Rules({args}, {flags}{suffix}),')
     rows.append(")")
     (ROOT / "src/main/kotlin/io/github/fpqc/heurisplit/Packs.kt").write_bytes(("\n".join(rows)+"\n").encode())
 

@@ -9,18 +9,26 @@ public final class Speed {
     static volatile long sink;
 
     static long run(List<Sample> samples, boolean filter, int repeats) {
+        int[] offsets = new int[64];
         long sum = 0, start = System.nanoTime();
         for (int j=0; j<repeats; j++) for (Sample sample : samples) {
             var text = sample.text;
             var it = sample.icu;
             it.setText(text);
+            if (offsets.length < text.length()+1) offsets = new int[text.length()+1];
+            int count = 1;
             for (int pos=it.next(); pos>0 && pos<text.length(); pos=it.next()) {
-                if (!filter || sample.rules.keep(text,pos)) sum += pos;
+                if (!filter || sample.rules.keep(text,pos)) offsets[count++] = pos;
             }
             if (filter && sample.rules.getNeedsSuggestions()) {
+                int initial = count;
                 for (int pos=text.indexOf(' '); pos>=0; pos=text.indexOf(' ',pos+1))
-                    if (sample.rules.suggest(text,pos+1)) sum += pos+1;
+                    if (sample.rules.suggest(text,pos+1) &&
+                        Arrays.binarySearch(offsets,0,initial,pos+1)<0) offsets[count++] = pos+1;
+                if (count != initial) Arrays.sort(offsets,0,count);
             }
+            if (filter) count = sample.rules.compact(text,offsets,count);
+            for (int i=1; i<count; i++) sum += offsets[i];
         }
         sink = sum;
         return System.nanoTime()-start;

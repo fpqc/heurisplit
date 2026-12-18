@@ -28,6 +28,7 @@ public final class Prose {
                 for (int i=text.indexOf(' '); i>=0; i=text.indexOf(' ',i+1))
                     if (hs.suggest(text,i+1)) kept.add(i+1);
             }
+            FinalStarts.apply(hs,text,kept,tag,null);
             out.write(raw + "\t" + kept + "\n");
         }
         out.flush();

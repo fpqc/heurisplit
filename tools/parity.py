@@ -33,7 +33,9 @@ def load(name):
     fn.argtypes = [P, P, I, I, Callback]
     fn.restype = c.c_int
     dll.hs_suggest.argtypes = fn.argtypes
-    return fn, dll.hs_suggest
+    dll.hs_compact.argtypes = [P, P, I, c.POINTER(I), I]
+    dll.hs_compact.restype = I
+    return fn, dll.hs_suggest, dll.hs_compact
 
 
 ports = {name:load(name) for name in ("rust","c","zig","odin")}
@@ -55,7 +57,15 @@ for mode, path in [("fixtures","benchmark/fixtures"),("challenge","benchmark/eng
         for i,line in enumerate(stream,1):
             tag, pos, expected, added, text = line.rstrip("\r\n").split("\t",4)
             data = units(text.encode("utf-16-le"))
-            for name, (fn,suggest) in ports.items():
+            if pos == "C":
+                original, wanted = json.loads(expected), json.loads(added)
+                for name, (_, _, compact) in ports.items():
+                    offsets = (I * len(original))(*original)
+                    count = compact(packs.get(tag), data, len(data), offsets, len(original))
+                    if count != len(wanted) or offsets[:count] != wanted:
+                        raise AssertionError((name, tag, mode, i, "compact"))
+                continue
+            for name, (fn,suggest,_) in ports.items():
                 result = fn(packs.get(tag), data, len(data), int(pos), classify)
                 if suggest(packs.get(tag), data, len(data), int(pos), classify) != int(added):
                     raise AssertionError((name,tag,mode,i,pos,"suggest"))

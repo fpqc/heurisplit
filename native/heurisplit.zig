@@ -142,3 +142,32 @@ export fn hs_suggest(pack: ?Ptr, t: Ptr, n: u32, x: u32, cls: Class) c_int {
     if (p[0] & 16 != 0 and n - x >= 2 and t[x] == 44 and t[x + 1] == 44) return 1;
     return @intFromBool(p[0] & 4 != 0 and n - x >= 3 and (t[x] == 45 or t[x] == 8211 or t[x] == 8212) and t[x + 1] == 32 and cls(t[x + 2]) & 4 != 0);
 }
+
+export fn hs_compact(pack: ?Ptr, t: Ptr, n: u32, starts: [*]u32, count: u32) u32 {
+    const p = pack orelse return count;
+    if (count < 2 or p[1] != 10) return count;
+    var write: u32 = 0;
+    var fresh = true;
+    var spoken = false;
+    for (0..count) |i| {
+        const a = starts[i];
+        var b = if (i + 1 < count) starts[i + 1] else n;
+        var content = false;
+        for (t[a..b]) |ch| {
+            var k: usize = 0;
+            while (k < p[2] and ch != p[3 + k]) : (k += 1) {}
+            if (k == p[2]) {
+                content = true;
+                break;
+            }
+        }
+        if (fresh or (spoken and content)) {
+            starts[write] = a;
+            write += 1;
+        }
+        while (b > a and (t[b - 1] == 32 or t[b - 1] == 9 or t[b - 1] == 160 or t[b - 1] == 8239)) b -= 1;
+        fresh = b > a and (t[b - 1] == 13 or t[b - 1] == 10 or t[b - 1] == 8232 or t[b - 1] == 8233);
+        spoken = !fresh and (spoken or content);
+    }
+    return write;
+}

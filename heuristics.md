@@ -19,6 +19,8 @@ These regexes illustrate local contexts. The code uses bounded scans and literal
 
 ## English
 
+After sorting retained and suggested starts, compact spans made entirely of the marks listed in the English pack. A leading pause like `"...` stays with the first spoken phrase. A stray closing mark or footnote arrow stays with the preceding sentence. A whole line of symbols stays intact. Hard line breaks reset the grouping. This preserves source offsets and leaves separate sentences intact even in `Stop! ――! Why?`. The mark list deliberately excludes letters, digits and most symbols, including emoji. Consumers that only call `keep` and `suggest` must also call `compact` to get this behavior.
+
 After quoted questions and exclamations, match lowercase reporting verbs directly, including `[!?][”’"'] (inquired|retorted|repeated|muttered|says)\b`. The list is case-sensitive. “Returned books filled the counter” stays independent. A following lowercase verb can still start a new thought, especially in unconventional dialogue.
 
 Keep a quoted question or exclamation with a capitalized speaker and a reporting verb, as in `[!?]” \p{Lu}\p{L}* (said|asked|cried)\b`. Preserve the break before an independent action like “Pete nodded.” Other examples in the new packs include German `St. Gallen`, Dutch `Drs. Jansen` and Hindi spelled-out initials such as `बी. सी.`.

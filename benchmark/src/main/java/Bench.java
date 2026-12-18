@@ -43,6 +43,7 @@ public final class Bench {
                 if (filter.keep(text, pos)) kept.add(pos);
             }
             for (int i=1; i<text.length(); i++) if (filter.suggest(text,i)) kept.add(i);
+            FinalStarts.apply(filter,text,kept,tag,vectors);
             if (Boolean.getBoolean("audit")) {
                 System.err.println(tag+"\t"+expected+"\t"+proposed+"\t"+kept+"\t"+text);
             }

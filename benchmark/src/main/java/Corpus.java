@@ -28,15 +28,18 @@ public class Corpus {
         if (text.isBlank()) return;
         blocks++;
         chars += text.length();
+        var kept = new TreeSet<Integer>();
         it.setText(text);
         for (int pos = it.next(); pos > 0 && pos < text.length(); pos = it.next()) {
             boundaries++;
             if (!filter.keep(text, pos)) vetoes++;
+            else kept.add(pos);
         }
         if (filter.getNeedsSuggestions()) {
             for (int i=text.indexOf(' '); i>=0; i=text.indexOf(' ',i+1))
-                if (filter.suggest(text,i+1) && !it.isBoundary(i+1)) suggested++;
+                if (filter.suggest(text,i+1) && !it.isBoundary(i+1)) { suggested++; kept.add(i+1); }
         }
+        vetoes += FinalStarts.apply(filter,text,kept,lang,null);
         it.setText("");
     }
 

@@ -20,7 +20,7 @@ val splitter = Heurisplit("en-US")
 val starts = splitter.starts("We met St. John. Lieut. Dan waved.")
 ```
 
-The Kotlin library uses the platform's `java.text.BreakIterator`. Results can vary with the platform and Unicode version. For an existing ICU pipeline, reuse a sentence iterator per worker with `splitter.locale`. Keep the first nonblank start, filter subsequent starts with `keep(text, offset)`, then union with `suggest(text, offset)` after spaces when `needsSuggestions` is true. Return unique ascending UTF-16 offsets. Unknown languages pass through unchanged. Chinese and Japanese rules are deferred.
+The Kotlin library uses the platform's `java.text.BreakIterator`. Results can vary with the platform and Unicode version. For an existing ICU pipeline, reuse a sentence iterator per worker with `splitter.locale`. Keep the first nonblank start, filter subsequent starts with `keep(text, offset)`, then union with `suggest(text, offset)` after spaces when `needsSuggestions` is true. Collect the unique starts in ascending UTF-16 order, including the initial start. Call `val count = splitter.compact(text, starts)` on the resulting IntArray and read its first `count` elements. The convenience method `starts` includes this pass. Unknown languages pass through unchanged. Chinese and Japanese rules are deferred.
 
 Build with `./gradlew check jar :benchmark:installDist` on JDK 24. The standalone JVM library targets Java 8 and uses the Kotlin standard library. ICU4J and jsoup are benchmark dependencies only. Gradle consumers can use a composite build via `includeBuild("../heurisplit")` in settings and `implementation("io.github.fpqc:heurisplit:0.1.0-SNAPSHOT")` in the consuming module. Pin the checkout for reproducibility.
 
@@ -37,6 +37,10 @@ PUD sample, warm desktop JVM, JDK 24 and ICU4J 76.1. Median of nine alternating 
 | Korean | 6.80–7.05 | 12.35–13.37 |
 
 The pooled result is roughly **72–112 million UTF-16 units per second**. Android and native-throughput measurements are still open.
+
+## Punctuation-only fragments
+
+English now attaches isolated runs of punctuation to adjacent text without rewriting the source. The [stage-text check](benchmark/stage.md) covers 1,025 Gutenberg titles in English, French, German and Italian. The earlier speed and accuracy tables predate this change.
 
 ## Multilingual prose
 
@@ -250,7 +254,7 @@ The comparison uses JVM reference offsets and verifies that Rust slices cover al
 
 Rust, C, Zig and Odin implement the same [C ABI](native/heurisplit.h) independently. Each accepts the host's ICU offsets and a Unicode property callback. Generate trusted, little-endian UTF-16 rule packs with `python tools/generate.py`. Load the appropriate `build/packs/<language>.bin` as aligned host-order 16-bit words. Pass null for an unsupported locale. Use only intact generator output as the pack has no runtime bounds checking.
 
-The first word holds flags. Bit values 1 and 2 enable initials and uncased titles. Values 4, 8, 16 and 32 enable dialogue, ellipsis, Dutch quotes and Korean endings. Values 64 and 128 handle detached closing quotes. Value 256 requests plain ICU. Values 512, 1024, 2048 and 4096 enable English references, Turkish dialogue, French closers and lowercase restarts respectively. Value 8192 enables attached Polish dialogue dashes. Korean groups 8 and 9 hold two-character continuation prefixes and three-character endings before numbered text. Regenerate packs and rebuild native consumers together. Other supported profiles use standard abbreviation filtering. Apply `hs_keep` to ICU starts, and union with `hs_suggest` after ASCII spaces for profiles with any flag in mask 15932. See the header for callback masks.
+The first word holds flags. Bit values 1 and 2 enable initials and uncased titles. Values 4, 8, 16 and 32 enable dialogue, ellipsis, Dutch quotes and Korean endings. Values 64 and 128 handle detached closing quotes. Value 256 requests plain ICU. Values 512, 1024, 2048 and 4096 enable English references, Turkish dialogue, French closers and lowercase restarts respectively. Value 8192 enables attached Polish dialogue dashes. Korean groups 8 and 9 hold two-character continuation prefixes and three-character endings before numbered text. Regenerate packs and rebuild native consumers together. Other supported profiles use standard abbreviation filtering. Apply `hs_keep` to ICU starts, and union with `hs_suggest` after ASCII spaces for profiles with any flag in mask 15932. Finally call `hs_compact(pack, text, n, starts, count)` on the sorted, unique starts including the first. Use its returned count. The optional first record (group 10) contains the punctuation set. Rebuild with current packs to enable it. See the header for callback masks.
 
 On Windows x64, put Clang, ld.lld.exe, rustc, Zig 0.14.1 and Odin dev-2026-12 on PATH. Run these after preparing the JVM distribution and samples.
 

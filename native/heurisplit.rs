@@ -139,3 +139,26 @@ pub unsafe extern "C" fn hs_suggest(p: *const u16, text: *const u16, n: u32, nex
     if *p&16!=0 && n-next>=2 && t(x)==44 && t(x+1)==44 { return 1; }
     (*p&4!=0 && n-next>=3 && matches!(t(x),45|8211|8212) && t(x+1)==32 && cls(t(x+2) as u32)&4!=0) as i32
 }
+
+/// # Safety
+/// Supply an intact pack, n UTF-16 units and count sorted, unique, in-range
+/// starts. The writable starts buffer must not overlap either read-only input.
+#[no_mangle]
+pub unsafe extern "C" fn hs_compact(p: *const u16, t: *const u16, n: u32, starts: *mut u32, count: u32) -> u32 {
+    if p.is_null() || count<2 || *p.add(1)!=10 { return count; }
+    let marks = core::slice::from_raw_parts(p.add(3), *p.add(2) as usize);
+    let text = core::slice::from_raw_parts(t, n as usize);
+    let offsets = core::slice::from_raw_parts_mut(starts, count as usize);
+    let (mut write,mut fresh,mut spoken) = (0,true,false);
+    for i in 0..offsets.len() {
+        let a=offsets[i] as usize;
+        let b=offsets.get(i+1).copied().unwrap_or(n) as usize;
+        let Some(span) = text.get(a..b) else { return 0; };
+        let content=span.iter().any(|c| !marks.contains(c));
+        if fresh || (spoken && content) { *offsets.get_unchecked_mut(write)=a as u32; write+=1; }
+        let tail=span.iter().rev().copied().find(|c| !matches!(*c,32|9|160|8239));
+        fresh=matches!(tail,Some(13|10|8232|8233));
+        spoken=!fresh && (spoken || content);
+    }
+    write as u32
+}

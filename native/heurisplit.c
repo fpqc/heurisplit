@@ -132,3 +132,23 @@ int hs_suggest(const U *p, const U *t, I n, I x, hs_class cls) {
     return (*p&4) && n-x>=3 && (t[x]==45 || t[x]==8211 || t[x]==8212)
         && t[x+1]==32 && (cls(t[x+2])&4);
 }
+
+I hs_compact(const U *p, const U *t, I n, I *starts, I count) {
+    if (!p || count < 2 || p[1] != 10) return count;
+    I write = 0;
+    int fresh = 1, spoken = 0;
+    for (I i=0; i<count; ++i) {
+        I a=starts[i], b=i+1<count ? starts[i+1] : n;
+        int content = 0;
+        for (I j=a; j<b; ++j) {
+            I k=0;
+            while (k<p[2] && t[j]!=p[3+k]) ++k;
+            if (k==p[2]) { content=1; break; }
+        }
+        if (fresh || (spoken && content)) starts[write++]=a;
+        while (b>a && (t[b-1]==32 || t[b-1]==9 || t[b-1]==160 || t[b-1]==8239)) --b;
+        fresh=b>a && (t[b-1]==13 || t[b-1]==10 || t[b-1]==8232 || t[b-1]==8233);
+        spoken=!fresh && (spoken || content);
+    }
+    return write;
+}

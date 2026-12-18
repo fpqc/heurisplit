@@ -14,7 +14,8 @@ internal class Rules(
     endings: String = "",
     links: String = "",
     numbered: String = "",
-    val flags: Int = 0
+    val flags: Int = 0,
+    val marks: String = ""
 ) {
     val initials = flags and 1 != 0
     val uncased = flags and 2 != 0
@@ -73,9 +74,42 @@ class Heurisplit(languageTag: String) {
                 if (suggest(text, space+1)) result.add(space+1)
                 space = text.indexOf(' ', space+1)
             }
-            if (original != result.size) return result.distinct().sorted().toIntArray()
+            if (original != result.size) return finish(text, result.distinct().sorted().toIntArray())
         }
-        return result.toIntArray()
+        return finish(text, result.toIntArray())
+    }
+
+    private fun finish(text: String, offsets: IntArray): IntArray {
+        val count = compact(text, offsets)
+        return if (count == offsets.size) offsets else offsets.copyOf(count)
+    }
+
+    /**
+     * Compact sorted, unique UTF-16 starts (including the first) in place.
+     * Return the retained count. Leading marks stay with the first spoken span.
+     * Later marks stay with the preceding span. Never cross a hard line break.
+     */
+    @JvmOverloads
+    fun compact(text: String, starts: IntArray, count: Int = starts.size): Int {
+        val marks = rules?.marks ?: return count
+        if (count < 2 || marks.isEmpty()) return count
+        var write = 0
+        var fresh = true
+        var spoken = false
+        for (i in 0 until count) {
+            val start = starts[i]
+            val end = if (i+1 < count) starts[i+1] else text.length
+            var pos = start
+            while (pos < end && text[pos] in marks) pos++
+            val content = pos < end
+            if (fresh || (spoken && content)) starts[write++] = start
+            spoken = spoken || content
+            var tail = end
+            while (tail > start && text[tail-1] in " \t\u00a0\u202f") tail--
+            fresh = tail > start && text[tail-1] in "\r\n\u2028\u2029"
+            if (fresh) spoken = false
+        }
+        return write
     }
 
     // Closed numeric references only. Years and free-form bracketed prose stay independent.
