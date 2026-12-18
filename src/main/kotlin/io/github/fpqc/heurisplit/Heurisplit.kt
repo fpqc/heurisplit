@@ -58,15 +58,14 @@ class Heurisplit(languageTag: String) {
         }
         if (last != '.') return true
         var first = end - 1
-        while (first > 0 && (text[first - 1].isLetter() || text[first - 1] == '.')) {
+        while (first > 0 && (text[first - 1].wordChar() || text[first - 1] == '.')) {
             if (end - first >= 16) return true
             first--
         }
         val word = text.substring(first, end - 1)
         if (word.isEmpty()) return true
-        val lower = word.lowercase(language)
-        if (lower in r.continuations) return false
-        if (lower in r.references && (text[next].isDigit() || ROMAN.matches(wordAfter(text, next)))) return false
+        if (word in r.continuations) return false
+        if (word in r.references && (text[next].isDigit() || ROMAN.matches(wordAfter(text, next)))) return false
         val cp = text.codePointAt(next)
         if (!Character.isUpperCase(cp) && !(r.uncased && Character.isLetter(cp))) return true
         if (word in r.titles) return false
@@ -74,9 +73,11 @@ class Heurisplit(languageTag: String) {
             && word.length % 2 == 1)
     }
 
+    private fun Char.wordChar() = isLetter() || Character.getType(this) in 6..8
+
     private fun wordAfter(text: String, next: Int): String {
         var end = next
-        while (end < text.length && end - next < 32 && text[end].isLetter()) end++
+        while (end < text.length && end - next < 32 && text[end].wordChar()) end++
         return text.substring(next, end)
     }
 

@@ -1,0 +1,128 @@
+{
+  "en": [
+    "Mr Mrs Ms Dr Prof Rev Hon Rt St Messrs Mme Mlle Capt Sgt Lt Lieut Gen Col Maj Brig Cmdr Adm Gov Sen Rep",
+    "vol ch sec pt fig no art p pp",
+    "e.g i.e",
+    "he she they we you it said asked cried replied whispered shouted answered murmured called exclaimed yelled demanded added continued",
+    1
+  ],
+  "de": [
+    "Dr Prof Hr Fr Dipl Ing",
+    "Bd Abb Nr S Art",
+    "z.B d.h",
+    "sagte fragte rief antwortete",
+    1
+  ],
+  "fr": [
+    "M Mme Mlle MM Mmes Dr Pr St Ste",
+    "fig vol chap art p",
+    "p.ex",
+    "dit demanda répondit cria",
+    1
+  ],
+  "es": [
+    "Sr Sra Srta Dr Dra Prof Dña D Ud Uds",
+    "fig pág págs art núm vol",
+    "p.ej",
+    "dijo preguntó respondió gritó",
+    1
+  ],
+  "it": [
+    "Sig Sig.ra Dott Dott.ssa Prof Prof.ssa Avv Ing",
+    "fig pag art cap vol",
+    "p.es",
+    "disse chiese rispose gridò",
+    1
+  ],
+  "pt": [
+    "Sr Sra Srta Dr Dra Prof Profa Eng",
+    "fig pág art cap vol",
+    "p.ex",
+    "disse perguntou respondeu gritou",
+    1
+  ],
+  "nl": [
+    "Dhr dhr Mevr mevr dr Dr Prof prof mr ir",
+    "fig nr blz p art",
+    "d.w.z",
+    "zei vroeg riep antwoordde",
+    1
+  ],
+  "pl": [
+    "dr prof inż mgr św ks gen",
+    "rys str nr art s",
+    "m.in",
+    "powiedział powiedziała zapytał",
+    1
+  ],
+  "ru": [
+    "г тов проф акад им ул",
+    "рис стр гл с ст №",
+    "т.е",
+    "сказал сказала спросил",
+    1
+  ],
+  "uk": [
+    "м проф ім вул акад",
+    "рис стор ст с розд",
+    "т.з",
+    "сказав сказала запитав",
+    1
+  ],
+  "be": [
+    "г праф імя вул акад",
+    "мал стар ст с",
+    "г.зн",
+    "сказаў сказала спытаў",
+    1
+  ],
+  "et": [
+    "hr pr dr prof Dr",
+    "lk nr joon ptk",
+    "s.t",
+    "ütles küsis vastas",
+    1
+  ],
+  "tr": [
+    "Dr Prof Doç Av Sn Yrd",
+    "s no şek mad",
+    "örn",
+    "dedi sordu yanıtladı",
+    1
+  ],
+  "id": [
+    "Dr dr Prof Ir Bpk Sdr Jl Hj",
+    "hlm no pasal",
+    "",
+    "kata tanya jawab ujar",
+    1
+  ],
+  "vi": [
+    "TS ThS PGS GS PGS.TS BS Tp TP",
+    "tr số",
+    "",
+    "anh cô ông bà",
+    0
+  ],
+  "ar": [
+    "د أ أ.د م",
+    "ص ج رقم",
+    "",
+    "قال قالت سأل سألت",
+    2
+  ],
+  "hi": [
+    "डॉ प्रो श्री सु",
+    "पृ पृष्ठ",
+    "",
+    "उसने उन्होंने",
+    2
+  ],
+  "ko": [
+    "Dr Prof Mr Ms",
+    "p vol fig",
+    "",
+    "하고 라고",
+    2
+  ]
+}

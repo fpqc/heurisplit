@@ -14,6 +14,10 @@ import org.jsoup.select.NodeVisitor;
 
 /** Local sentence comparison only. No EPUB text or filenames in the report. */
 public class Corpus {
+    private static final Map<Locale, BreakIterator> prototypes = new HashMap<>();
+    private static synchronized BreakIterator iterator(Locale locale) {
+        return (BreakIterator) prototypes.computeIfAbsent(locale, BreakIterator::getSentenceInstance).clone();
+    }
     private Heurisplit filter;
     private BreakIterator it;
     private static final AtomicInteger done = new AtomicInteger();
@@ -73,7 +77,7 @@ public class Corpus {
                 }
             }
             filter = new Heurisplit(lang);
-            it = BreakIterator.getSentenceInstance(filter.getLocale());
+            it = iterator(filter.getLocale());
             Map<String, Element> refs = new HashMap<>();
             for (var el : doc.select("manifest item")) refs.put(el.id(), el);
             URI base = new URI(null, null, "/" + opf, null);

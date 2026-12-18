@@ -38,6 +38,13 @@ public final class Bench {
                 proposed.add(pos);
                 if (filter.keep(text, pos)) kept.add(pos);
             }
+            if (Boolean.getBoolean("audit")) {
+                for (int pos : proposed) if (kept.contains(pos) != expected.contains(pos)) {
+                    String before = text.substring(0,pos).stripTrailing();
+                    String token = before.substring(before.lastIndexOf(" ")+1);
+                    System.err.println(tag+"\t"+(kept.contains(pos) ? "+" : "-")+"\t"+token+"\t"+text.substring(pos).split(" ",2)[0]);
+                }
+            }
             if (vectors != null) {
                 var points = new TreeSet<>(proposed);
                 if (mode.equals("fixtures")) {
@@ -56,14 +63,17 @@ public final class Bench {
         }
         if (rows == 0) throw new AssertionError(path);
         System.out.println(tag+" "+rows+" "+gold+" "+baseline+" "+result);
-        if (result.tenths() > baseline.tenths()) throw new AssertionError(tag+" regression");
+        if (!Heurisplit.supports(tag) || result.tenths() > baseline.tenths()) failures.add(tag);
     }
+
+    static final List<String> failures = new ArrayList<>();
 
     public static void main(String[] args) throws Exception {
         String file = System.getProperty("vectors");
         try (var out = file == null ? null : new PrintWriter(Files.newBufferedWriter(Path.of(file)))) {
             if ("challenge".equals(args[0])) {
                 run(Path.of(args[1]), "en", args[0], out);
+                if (!failures.isEmpty()) throw new AssertionError(failures);
                 return;
             }
             if (!Set.of("fixtures","score").contains(args[0])) throw new IllegalArgumentException();
@@ -79,6 +89,7 @@ public final class Bench {
                     }
                 }
             }
+            if (!failures.isEmpty()) throw new AssertionError(failures);
             if (total == 0 || (args.length > 2 && total != args.length-2)) throw new AssertionError("Missing input");
         }
     }
