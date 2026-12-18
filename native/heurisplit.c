@@ -24,6 +24,13 @@ int hs_keep(const U *p, const U *t, I n, I next, hs_class cls) {
     if (!p || !next || next >= n) return 1;
     if ((p[0] & 1024) != 0 && t[next-1]==63 && (cls(t[next]) & 2) != 0 &&
         (next==1 || (cls(t[next-2]) & 1) != 0)) return 0;
+    if (t[next]==')' && (t[next-1]=='!' || t[next-1]=='?' || t[next-1]=='.')) return 0;
+    if (t[next-1]=='?') {
+        I i = next;
+        while (i<n && i-next<32 && ((t[i]>='a' && t[i]<='z') || (t[i]>='A' && t[i]<='Z') ||
+               (t[i]>='0' && t[i]<='9') || t[i]=='_')) ++i;
+        if (i>next && i<n && t[i]=='=') return 0;
+    }
     I end = next;
     while (end && (cls(t[end-1]) & 1)) {
         switch (t[--end]) {
@@ -37,6 +44,11 @@ int hs_keep(const U *p, const U *t, I n, I next, hs_class cls) {
     if ((p[0] & 2048) != 0 && (t[end-1]==46 || t[end-1]==33 || t[end-1]==63) &&
         (t[next]==187 || t[next]==34) && (n-next==1 || (cls(t[next+1]) & 1) != 0 || t[next+1]==46)) return 0;
     U last = t[end-1];
+    if (last=='.' && (end==2 || end==3) && t[0]>='0' && t[0]<='9' &&
+        (end==2 || (t[1]>='0' && t[1]<='9'))) return 0;
+    if (last==')' && end>=3 && t[end-3]=='(' && (t[end-2]=='!' || t[end-2]=='?')) return 0;
+    if (end>=5 && ((last==')' && t[end-5]=='(') || (last==']' && t[end-5]=='[' && !(cls(t[next])&4))) &&
+        t[end-4]=='.' && t[end-3]=='.' && t[end-2]=='.') return 0;
     if (last==46 || last==33 || last==63 || last==8230) {
         if ((*p&16) && n-next>1 && t[next]==39 && t[next+1]==39) return 0;
         if ((((*p&64) && t[next]==8221) || ((*p&128) && t[next]==34))
@@ -50,12 +62,19 @@ int hs_keep(const U *p, const U *t, I n, I next, hs_class cls) {
             default: roman = 0;
         }
     }
-    if (last=='!' || last=='?') return !has(p,6,t+next,len);
+    if (last=='!' || last=='?') return (*p&512) || !has(p,6,t+next,len);
     if (last != '.') {
         switch (last) {
             case 8221: case 8217: case 187: case 34: case 39: case 8220:
-                if (end >= 2 && (t[end-2]=='!' || t[end-2]=='?' || t[end-2]==1567))
+                if (end >= 2 && (t[end-2]=='!' || t[end-2]=='?' || t[end-2]==1567)) {
+                    I space = next+len;
+                    if ((*p&512) && (cls(t[next])&4) && space<n && t[space]==' ') {
+                        I stop = space+1;
+                        while (stop<n && stop-space<=32 && (cls(t[stop])&18)) ++stop;
+                        if (has(p,6,t+space+1,stop-space-1)) return 0;
+                    }
                     return !has(p,4,t+next,len);
+                }
         }
         return 1;
     }

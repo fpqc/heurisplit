@@ -42,8 +42,10 @@ expected_tags = set(json.loads(Path("rules.json").read_text(encoding="utf8")))
 if set(packs) != expected_tags:
     raise AssertionError("Missing or obsolete binary rule packs")
 counts = Counter()
+mode_name = "compare" if sys.argv[1:2] == ["--compare"] else "score"
+folders = sys.argv[2:] if mode_name == "compare" else sys.argv[1:]
 for mode, path in [("fixtures","benchmark/fixtures"),("challenge","benchmark/english.tsv"),
-                   *(("score",path) for path in sys.argv[1:])]:
+                   *((mode_name,path) for path in folders)]:
     vectors = Path("build/vectors.tsv")
     subprocess.run(["java", "-Dvectors="+str(vectors), "-cp", "benchmark/build/install/benchmark/lib/*",
                     "Bench", mode, path], check=True)

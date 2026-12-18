@@ -28,6 +28,13 @@ hs_keep :: proc "c" (p, t: [^]u16, n, next: u32, cls: Class) -> i32 {
     if p == nil || next == 0 || next >= n { return 1 }
     if p[0]&1024!=0 && t[next-1]==63 && cls(u32(t[next]))&2!=0 &&
         (next==1 || cls(u32(t[next-2]))&1!=0) { return 0 }
+    if t[next]==41 && (t[next-1]==33 || t[next-1]==63 || t[next-1]==46) { return 0 }
+    if t[next-1]==63 {
+        i := next
+        for i<n && i-next<32 && ((t[i]>=97 && t[i]<=122) || (t[i]>=65 && t[i]<=90) ||
+            (t[i]>=48 && t[i]<=57) || t[i]==95) { i+=1 }
+        if i>next && i<n && t[i]==61 { return 0 }
+    }
     end := next
     for end > 0 && cls(u32(t[end-1])) & 1 != 0 {
         end -= 1
@@ -42,6 +49,11 @@ hs_keep :: proc "c" (p, t: [^]u16, n, next: u32, cls: Class) -> i32 {
     if p[0]&2048!=0 && (t[end-1]==46 || t[end-1]==33 || t[end-1]==63) &&
         (t[next]==187 || t[next]==34) && (n-next==1 || cls(u32(t[next+1]))&1!=0 || t[next+1]==46) { return 0 }
     c0 := t[end-1]
+    if c0==46 && (end==2 || end==3) && t[0]>=48 && t[0]<=57 &&
+        (end==2 || (t[1]>=48 && t[1]<=57)) { return 0 }
+    if c0==41 && end>=3 && t[end-3]==40 && (t[end-2]==33 || t[end-2]==63) { return 0 }
+    if end>=5 && ((c0==41 && t[end-5]==40) || (c0==93 && t[end-5]==91 && cls(u32(t[next]))&4==0)) &&
+        t[end-4]==46 && t[end-3]==46 && t[end-2]==46 { return 0 }
     if c0==46 || c0==33 || c0==63 || c0==8230 {
         if p[0]&16!=0 && n-next>1 && t[next]==39 && t[next+1]==39 { return 0 }
         if ((p[0]&64!=0 && t[next]==8221) || (p[0]&128!=0 && t[next]==34)) && (n-next==1 || cls(u32(t[next+1]))&1!=0) { return 0 }
@@ -57,11 +69,17 @@ hs_keep :: proc "c" (p, t: [^]u16, n, next: u32, cls: Class) -> i32 {
     }
     after := t[next:stop]
     switch t[end-1] {
-    case '!', '?': return i32(!has(p,6,after))
+    case '!', '?': return i32(p[0]&512!=0 || !has(p,6,after))
     case 8221,8217,187,34,39,8220:
         if end >= 2 {
             switch t[end-2] {
-            case '!', '?', 1567: return i32(!has(p,4,after))
+            case '!', '?', 1567:
+                if p[0]&512!=0 && cls(u32(t[next]))&4!=0 && stop<n && t[stop]==32 {
+                    tail := stop+1
+                    for tail<n && tail-stop<=32 && cls(u32(t[tail]))&18!=0 { tail+=1 }
+                    if has(p,6,t[stop+1:tail]) { return 0 }
+                }
+                return i32(!has(p,4,after))
             }
         }
         return 1

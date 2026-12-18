@@ -29,6 +29,12 @@ pub unsafe extern "C" fn hs_keep(p: *const u16, text: *const u16, n: u32, next: 
     let has = |i: usize, mask| cls(get(i) as u32) & mask != 0;
     if *p&1024!=0 && get(at-1)==63 && cls(get(at) as u32)&2!=0 &&
         (at==1 || cls(get(at-2) as u32)&1!=0) { return 0; }
+    if get(at)==41 && matches!(get(at-1),33|63|46) { return 0; }
+    if get(at-1)==63 {
+        let mut i = at;
+        while i<n as usize && i-at<32 && matches!(get(i),97..=122|65..=90|48..=57|95) { i+=1; }
+        if i>at && i<n as usize && get(i)==61 { return 0; }
+    }
     let mut end = at;
     while end > 0 && has(end-1, 1) {
         end -= 1;
@@ -41,6 +47,11 @@ pub unsafe extern "C" fn hs_keep(p: *const u16, text: *const u16, n: u32, next: 
     if *p&2048!=0 && (get(end-1)==46 || get(end-1)==33 || get(end-1)==63) &&
         (get(at)==187 || get(at)==34) && (n as usize-at==1 || cls(get(at+1) as u32)&1!=0 || get(at+1)==46) { return 0; }
     let last = get(end-1);
+    if last==46 && matches!(end,2|3) && matches!(get(0),48..=57) &&
+        (end==2 || matches!(get(1),48..=57)) { return 0; }
+    if last==41 && end>=3 && get(end-3)==40 && matches!(get(end-2),33|63) { return 0; }
+    if end>=5 && ((last==41 && get(end-5)==40) || (last==93 && get(end-5)==91 && !has(at,4))) &&
+        get(end-4)==46 && get(end-3)==46 && get(end-2)==46 { return 0; }
     if matches!(last,46|33|63|8230) {
         if *p&16!=0 && n-next>1 && get(at)==39 && get(at+1)==39 { return 0; }
         if ((*p&64!=0 && get(at)==8221) || (*p&128!=0 && get(at)==34))
@@ -51,9 +62,15 @@ pub unsafe extern "C" fn hs_keep(p: *const u16, text: *const u16, n: u32, next: 
         while len < 32 && at+len < n as usize && has(at+len,18) { len += 1; }
         core::slice::from_raw_parts(text.add(at), len)
     };
-    if matches!(last,33|63) { return !contains(p,6,after()) as i32; }
+    if matches!(last,33|63) { return (*p&512!=0 || !contains(p,6,after())) as i32; }
     if last != 46 {
         if matches!(last, 8221|8217|187|34|39|8220) && end >= 2 && matches!(get(end-2),33|63|1567) {
+            let space = at+after().len();
+            if *p&512!=0 && has(at,4) && space<n as usize && get(space)==32 {
+                let mut stop = space+1;
+                while stop<n as usize && stop-space<=32 && has(stop,18) { stop+=1; }
+                if contains(p,6,core::slice::from_raw_parts(text.add(space+1),stop-space-1)) { return 0; }
+            }
             return !contains(p,4,after()) as i32;
         }
         return 1;

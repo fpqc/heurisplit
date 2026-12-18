@@ -115,7 +115,17 @@ def main():
                     if args.english:
                         prepare(code, args.english, args.part)
                     continue
-                prepare(code, fetch(CACHE, code, args.part, set()), args.part)
+                if code == "ru" and args.part == "train":
+                    parts = []
+                    for suffix in "abc":
+                        part = "train-" + suffix
+                        prepare(code, fetch(CACHE, code, part, set()), part)
+                        parts.append(ROOT / "build" / part / "ru.txt")
+                    dest = ROOT / "build/train"
+                    dest.mkdir(parents=True, exist_ok=True)
+                    (dest / "ru.txt").write_bytes(b"".join(p.read_bytes() for p in parts))
+                else:
+                    prepare(code, fetch(CACHE, code, args.part, set()), args.part)
             except (OSError, ValueError, KeyError) as error:
                 print(code, error, flush=True)
                 failures.append(code)

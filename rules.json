@@ -1,13 +1,15 @@
 {
   "en": [
-    "Mr Mrs Ms Dr Prof Rev Hon Rt St Messrs Mme Mlle Capt Sgt Lt Lieut Gen Col Maj Brig Cmdr Adm Gov Sen Rep Pres Supt Asst Assoc v",
-    "vol ch sec pt fig no art p pp chap figs vols nos eds",
+    "Mr Mrs Ms Dr Prof Rev Hon Rt St Messrs Mme Mlle Capt Sgt Lt Lieut Gen Col Maj Brig Cmdr Adm Gov Sen Rep Pres Supt Asst Assoc v MRS MR DR MS PROF",
+    "vol ch sec pt fig no art p pp chap figs vols nos eds c ca",
     "e.g i.e a.k.a",
-    "he she they we you it said asked cried replied whispered shouted answered murmured called exclaimed yelled demanded added continued",
-    513
+    "he she they we you it said asked cried replied whispered shouted answered murmured called exclaimed yelled demanded added continued came",
+    513,
+    "",
+    "said asked cried replied whispered shouted answered murmured called exclaimed yelled demanded added continued says asks"
   ],
   "de": [
-    "Dr Prof Hr Fr Dipl Ing Priv Doz Univ Med jur",
+    "Dr Prof Hr Fr Dipl Ing Priv Doz Univ Med jur St Co Mr Mrs e.V v",
     "Bd Abb Nr S Art ca Abs Kap Tab Ziff",
     "z.B d.h bzw u.a",
     "sagte fragte rief antwortete",
@@ -15,7 +17,7 @@
     "Januar Februar März April Mai Juni Juli August September Oktober November Dezember Jahrhundert"
   ],
   "fr": [
-    "M Mme Mlle MM Mmes Dr Pr St Ste Mr Me MMes Drs Prs Mgr av",
+    "M Mme Mlle MM Mmes Dr Pr St Ste Mr Me MMes Drs Prs Mgr av cf v",
     "fig vol chap art p t n pp ch",
     "p.ex c.à.d",
     "dit demanda répondit cria",
@@ -29,44 +31,44 @@
     257
   ],
   "it": [
-    "Sig Sig.ra Dott Dott.ssa Prof Prof.ssa Avv Ing Arch Cav On Sen Mons S Sigg",
-    "fig pag art cap vol v pp artt n att",
+    "Sig Sig.ra Dott Dott.ssa Prof Prof.ssa Avv Ing Arch Cav On Sen Mons S Sigg Cod Proc St prof",
+    "fig pag art cap vol v pp artt n att Civ tel",
     "p.es ad.es",
     "disse chiese rispose gridò",
     4097
   ],
   "pt": [
-    "Sr Sra Srta Dr Dra Prof Profa Eng Mr Srs Drs Exmo Exma Arq Pe",
-    "fig pág art cap vol n pp arts págs",
+    "Sr Sra Srta Dr Dra Prof Profa Eng Mr Srs Drs Exmo Exma Arq Pe dr eng dra prof",
+    "fig pág art cap vol n pp arts págs séc",
     "p.ex",
     "disse perguntou respondeu gritou",
     257
   ],
   "nl": [
-    "Dhr dhr Mevr mevr dr Dr Prof prof mr ir ds drs ing prof.dr mw mr.dr",
+    "Dhr dhr Mevr mevr dr Dr Prof prof mr ir ds drs ing prof.dr mw mr.dr St Drs Mr Mrs",
     "fig nr blz p art afb pag par hfdst",
     "d.w.z o.a m.a.w i.v.m",
     "zei vroeg riep antwoordde",
     17
   ],
   "pl": [
-    "dr prof inż mgr św ks gen im ul płk mjr bp hab al",
+    "dr prof inż mgr św ks gen im ul płk mjr bp hab al Prof kpt",
     "rys str nr art s ust godz pkt poz rozdz",
-    "m.in tzn tj",
+    "m.in tzn tj pt",
     "powiedział powiedziała zapytał",
     5
   ],
   "ru": [
-    "г тов проф акад им ул ред пер доц просп",
+    "г тов проф акад им ул ред пер доц просп о",
     "рис стр гл с ст № табл вып т п ч",
     "т.е итал лат англ нем франц т.к т.н",
     "сказал сказала спросил",
     269
   ],
   "uk": [
-    "м проф ім вул акад пров доц ред просп",
+    "м проф ім вул акад пров доц ред просп с св о",
     "рис стор ст с розд мал табл п",
-    "т.з див напр",
+    "т.з див напр англ",
     "сказав сказала запитав",
     9
   ],
@@ -78,7 +80,7 @@
     1
   ],
   "et": [
-    "hr pr dr prof Dr prl dots prof.dr",
+    "hr pr dr prof Dr prl dots prof.dr e v",
     "lk nr joon ptk tabel kd tlk",
     "s.t nt s.o",
     "ütles küsis vastas",
@@ -94,7 +96,7 @@
     "diye dedim dedi dediler sordu sordum"
   ],
   "id": [
-    "Dr dr Prof Ir Bpk Sdr Jl Hj Drs Dra Ny Tb KH H Sdri K.H Jend Letjen",
+    "Dr dr Prof Ir Bpk Sdr Jl Hj Drs Dra Ny Tb KH H Sdri K.H Jend Letjen Mr Mrs St Rd PT",
     "hlm no pasal hal jil bab",
     "a.n",
     "kata tanya jawab ujar",
@@ -115,7 +117,7 @@
     2
   ],
   "hi": [
-    "डॉ प्रो श्री सु स्व ए बी सी डी ई एफ जी एच आई जे के एल एम एन ओ पी क्यू आर एस टी यू वी डब्ल्यू एक्स वाई ज़ेड जेड",
+    "डॉ प्रो श्री सु स्व ए बी सी डी ई एफ जी एच आई जे के एल एम एन ओ पी क्यू आर एस टी यू वी डब्ल्यू एक्स वाई ज़ेड जेड डब्लू जी.टी",
     "पृ पृष्ठ क्र अ सं",
     "",
     "उसने उन्होंने",

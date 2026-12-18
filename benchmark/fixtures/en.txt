@@ -12,3 +12,8 @@ No one saw. [7]	Then we left. [103]
 He met [John F.] Smith.	We left.
 The play ended.	[Applause] The lights came up.
 This is the end.	[1984] A new chapter begins.
+“Are we ready?” Pete asked.	We nodded.
+“Are we ready?”	Pete nodded.	We left.
+7. The voyage began.	We sailed.
+She was 72.	Then she retired.
+Visit https://example.org/book?part=2 now.	Later we left.

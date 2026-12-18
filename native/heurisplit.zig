@@ -25,6 +25,14 @@ export fn hs_keep(pack: ?Ptr, t: Ptr, n: u32, next: u32, cls: Class) c_int {
     if (next == 0 or next >= n) return 1;
     if (p[0] & 1024 != 0 and t[next - 1] == 63 and cls(t[next]) & 2 != 0 and
         (next == 1 or cls(t[next - 2]) & 1 != 0)) return 0;
+    if (t[next] == 41 and (t[next - 1] == 33 or t[next - 1] == 63 or t[next - 1] == 46)) return 0;
+    if (t[next - 1] == 63) {
+        var i = next;
+        while (i < n and i - next < 32 and ((t[i] >= 97 and t[i] <= 122) or (t[i] >= 65 and t[i] <= 90) or
+            (t[i] >= 48 and t[i] <= 57) or t[i] == 95)) : (i += 1)
+        {}
+        if (i > next and i < n and t[i] == 61) return 0;
+    }
     var end = next;
     while (end > 0 and cls(t[end - 1]) & 1 != 0) {
         end -= 1;
@@ -34,6 +42,11 @@ export fn hs_keep(pack: ?Ptr, t: Ptr, n: u32, next: u32, cls: Class) c_int {
         }
     }
     if (end == 0 or end == next) return 1;
+    if (t[end - 1] == 46 and (end == 2 or end == 3) and t[0] >= 48 and t[0] <= 57 and
+        (end == 2 or (t[1] >= 48 and t[1] <= 57))) return 0;
+    if (t[end - 1] == 41 and end >= 3 and t[end - 3] == 40 and (t[end - 2] == 33 or t[end - 2] == 63)) return 0;
+    if (end >= 5 and ((t[end - 1] == 41 and t[end - 5] == 40) or (t[end - 1] == 93 and t[end - 5] == 91 and cls(t[next]) & 4 == 0)) and
+        t[end - 4] == 46 and t[end - 3] == 46 and t[end - 2] == 46) return 0;
     if (p[0] & 512 != 0 and citation_end(t, n, next) > 0) return 0;
     if (p[0] & 512 != 0 and t[end - 1] == 93 and end >= 4 and t[end - 2] == 46 and cls(t[end - 3]) & 4 != 0 and
         (t[end - 4] == 91 or t[end - 4] == 32) and cls(t[next]) & 4 != 0) return 0;
@@ -54,10 +67,17 @@ export fn hs_keep(pack: ?Ptr, t: Ptr, n: u32, next: u32, cls: Class) c_int {
     }
     const after = t[next..stop];
     switch (t[end - 1]) {
-        '!', '?' => return @intFromBool(!has(p, 6, after)),
+        '!', '?' => return @intFromBool(p[0] & 512 != 0 or !has(p, 6, after)),
         8221, 8217, 187, 34, 39, 8220 => {
             if (end >= 2) switch (t[end - 2]) {
-                '!', '?', 1567 => return @intFromBool(!has(p, 4, after)),
+                '!', '?', 1567 => {
+                    if (p[0] & 512 != 0 and cls(t[next]) & 4 != 0 and stop < n and t[stop] == 32) {
+                        var tail = stop + 1;
+                        while (tail < n and tail - stop <= 32 and cls(t[tail]) & 18 != 0) : (tail += 1) {}
+                        if (has(p, 6, t[stop + 1 .. tail])) return 0;
+                    }
+                    return @intFromBool(!has(p, 4, after));
+                },
                 else => {},
             };
             return 1;

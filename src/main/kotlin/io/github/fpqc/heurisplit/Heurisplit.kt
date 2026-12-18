@@ -107,10 +107,21 @@ class Heurisplit(languageTag: String) {
             text[next+1] == ' ' && text[next+2].isUpperCase()
     }
 
+    private fun inlinePunctuation(text: String, next: Int): Boolean {
+        if (text[next-1] == '?') {
+            var i = next
+            while (i < text.length && i-next < 32 && (text[i] in 'a'..'z' ||
+                    text[i] in 'A'..'Z' || text[i] in '0'..'9' || text[i] == '_')) i++
+            if (i > next && i < text.length && text[i] == '=') return true
+        }
+        return text[next] == ')' && text[next-1] in "!?."
+    }
+
     /** Apply after a caller's ICU splitter, at the next non-whitespace character. */
     fun keep(text: String, next: Int): Boolean {
         val r = rules ?: return true
         if (next <= 0 || next >= text.length) return true
+        if (inlinePunctuation(text, next)) return false
         // An isolated leading question mark attached to a word is not a whole utterance.
         if (r.flags and 1024 != 0 && text[next-1] == '?' && text[next].isLetter() &&
             (next == 1 || text[next-2].isWhitespace())) return false
@@ -121,6 +132,12 @@ class Heurisplit(languageTag: String) {
         }
         if (end == 0 || end == next) return true
         val last = text[end - 1]
+        if (last == '.' && end in 2..3 && text[0] in '0'..'9' &&
+            (end == 2 || text[1] in '0'..'9')) return false
+        if (last == ')' && end >= 3 && text[end-3] == '(' && text[end-2] in "!?") return false
+        if (end >= 5 && ((last == ')' && text[end-5] == '(') ||
+                (last == ']' && text[end-5] == '[' && !text[next].isUpperCase())) &&
+            text.startsWith("...", end-4)) return false
         if (r.flags and 512 != 0 && last == ']' && end >= 4 && text[end-2] == '.' &&
             text[end-3].isUpperCase() && text[end-4] in "[ " && text[next].isUpperCase()) return false
         if (r.flags and 512 != 0 && citationEnd(text, next) > 0) return false
@@ -133,9 +150,15 @@ class Heurisplit(languageTag: String) {
             if (closer && (next+1 == text.length || text[next+1].isWhitespace())) return false
         }
         if (last in "”’»\"'“" && end >= 2 && text[end - 2] in "!?؟") {
-            return wordAfter(text, next) !in r.attributes
+            val following = wordAfter(text, next)
+            if (r.flags and 512 != 0 && text[next].isUpperCase()) {
+                val space = next + following.length
+                if (space < text.length && text[space] == ' ' &&
+                    wordAfter(text, space+1) in r.bareSpeech) return false
+            }
+            return following !in r.attributes
         }
-        if (last == '!' || last == '?') return r.bareSpeech.isEmpty() || wordAfter(text, next) !in r.bareSpeech
+        if (last == '!' || last == '?') return r.flags and 512 != 0 || r.bareSpeech.isEmpty() || wordAfter(text, next) !in r.bareSpeech
         if (last != '.') return true
         if (end >= 2 && text[end - 2].isDigit()) return r.ordinals.isEmpty() || wordAfter(text, next) !in r.ordinals
         var first = end - 1
