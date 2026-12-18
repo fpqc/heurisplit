@@ -38,6 +38,29 @@ Warm desktop JVM, JDK 24 and ICU4J 76.1. Median of nine alternating timed passes
 
 The pooled result is roughly **103–125 million UTF-16 units per second**. Android and native-throughput measurements are still open.
 
+## Heurisplit vs NNSplit
+
+On **384 passages** from the six languages with both a Heurisplit profile and a published [NNSplit model](https://github.com/dell-research-harvard/nnsplit/tree/12d648ff9d48224c42b9e62400b934f042f77160/models), Heurisplit made 25 extra splits and missed 82 boundaries. NNSplit made 214 extra splits and missed 153. Weighted cost fell from **259.9 to 49.6** (80.9% lower). French was a tradeoff. NNSplit missed seven fewer breaks, while Heurisplit avoided 13 extra splits.
+
+Each error pair is **extra / missed**. Cost is extra + 0.3 × missed. Time is warm CPU time per million UTF-16 units, extrapolated from these short samples. Note the different units in the final two columns.
+
+| Language | Gold breaks | NNSplit errors | Heurisplit errors | NNSplit cost | Heurisplit cost | Cost reduction | NNSplit time | Heurisplit time |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| German | 319 | 30 / 51 | 3 / 37 | 45.3 | 14.1 | 68.9% | 21.77 s | 7.07 ms |
+| English | 166 | 16 / 4 | 2 / 2 | 17.2 | 2.6 | 84.9% | 24.25 s | 8.91 ms |
+| French | 316 | 19 / 17 | 6 / 24 | 24.1 | 13.2 | 45.2% | 22.56 s | 7.15 ms |
+| Russian | 320 | 68 / 33 | 0 / 3 | 77.9 | 0.9 | 98.8% | 39.10 s | 11.38 ms |
+| Turkish | 311 | 44 / 34 | 9 / 13 | 54.2 | 12.9 | 76.2% | 24.28 s | 11.00 ms |
+| Ukrainian | 165 | 37 / 14 | 5 / 3 | 41.2 | 5.9 | 85.7% | 37.74 s | 11.05 ms |
+
+**Sample.** For each language, take prepared UD test groups with two or more sentences, sort by SHA-256 of the UTF-8 tab-delimited row, then take the first 64. Both systems receive identical text. The harness checks every gold offset against the JVM scorer. This sample overlaps our development benchmarks. It is small, domain-sensitive and not a blind test. The English row here uses a subset of GUM, separate from the synthetic challenge.
+
+**Timing.** Windows desktop CPU, one passage at a time, excluding file I/O and model loading. The JVM runs the ICU + rules loop described above. Python uses ONNX Runtime 1.32.0 CPU, one thread, one warmup and the median of three passes, including NumPy preprocessing and offset conversion. The [NNSplit adapter](tools/compare_nnsplit.py) batches overlapping windows within each passage and uses the sentence head, five padding bytes, 500-byte windows, stride 250 and threshold 0.8. These are implementation timings. Batching many passages together, changing runtimes or running on a phone could materially change them.
+
+**Coverage.** No matching model in the pinned release for Arabic, Belarusian, Dutch, Estonian, Hindi, Indonesian, Italian, Korean, Polish, Portuguese, Spanish or Vietnamese. Norwegian, Swedish and Chinese lack Heurisplit profiles.
+
+To reproduce after preparing the test data below, install NumPy and `onnxruntime==1.32.0` in a separate Python environment and run `python tools/compare_nnsplit.py`. The harness verifies [model hashes](tools/nnsplit.json) and keeps weights in ignored build storage. Inference runs locally. The library and parity CI do not require these models.
+
 ## Sentence accuracy
 
 For speech, an interruption inside a sentence costs more than joining two sentences. **Cost = extra splits + 0.3 × missed breaks**. Lower is better. Improvement is the percentage reduction in cost relative to ICU4J 76.1 with `ss=standard`. The two count columns show ICU → Heurisplit.

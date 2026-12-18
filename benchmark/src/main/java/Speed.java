@@ -30,7 +30,7 @@ public final class Speed {
         for (var group : args) {
             var samples = new ArrayList<Sample>();
             long chars = 0;
-            try (var files = Files.list(Path.of("build/test"))) {
+            try (var files = Files.list(Path.of(System.getProperty("samples","build/test")))) {
                 for (var path : files.sorted().toList()) {
                     String tag = path.getFileName().toString().split("[.]")[0];
                     if (!group.equals("all") && !group.equals(tag)) continue;
